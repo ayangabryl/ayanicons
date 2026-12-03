@@ -18,7 +18,7 @@ for (const [name, dir] of [['vue', 'vue/dist'], ['svelte', 'svelte/dist'], ['ang
   const hasHeartSound = name !== 'react';
   if (hasHeartSound) { await p.hover('svg.ay[data-icon="heart"]'); await p.waitForTimeout(400); }
   const starts = await p.evaluate(() => window.starts.length);
-  console.log(name.padEnd(8), JSON.stringify({ ...dom, heardAfterPress: hasHeartSound ? starts === 1 : 'n/a', msgs }));
+  console.log(name.padEnd(8), JSON.stringify({ ...dom, heardAfterPress: hasHeartSound ? starts === (dom.badge ? 2 : 1) : 'n/a', starts, msgs }));
   await p.close(); srv.close();
 }
 await b.close();
