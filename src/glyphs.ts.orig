@@ -1,0 +1,477 @@
+// The icon set. Every icon is drawn once on a 48 grid, in draw order (first is at the back), and every style and
+// both animation formats are generated from this one definition.
+//
+// Roles: main (the object), tint (a second, lighter piece), accent (details on the object), ghost (a dashed outline
+// of the next state). A halo accent only separates two shapes in the colour styles; the one-colour styles leave a gap
+// around every shape anyway. Keyframes: [frame, { dx, dy, s, r, o, d }, ease] around the shape's pivot, 60 frames a
+// second; the ease shapes the move to the next keyframe.
+//
+// Motion is directed, not decorated: a small wind-up before a big move, fast out and a soft landing, parts that lag a
+// beat behind the body, a settle instead of a stop, and every loop ending where it began.
+import type { Item, Key, Pose, Pt } from './types';
+import { samplePath, insetSampled } from './geom';
+
+export const FRAMES = 84;
+
+/** Each icon's own colour, used by the glyph and tile styles. */
+export const COLORS: Record<string, string> = {
+  'video-message': '#14c36a', 'social-post': '#ec4592', image: '#ff6b1a', presentation: '#2160ff', briefcase: '#8338ec',
+  mail: '#ff4f5e', checklist: '#ff6b1a', document: '#2160ff', 'person-chat': '#0aa5b8', 'price-tag': '#12a150',
+  location: '#0aa5b8', clock: '#f29a00', 'pen-nib': '#5a5cf0',
+  coin: '#f2b400', bell: '#ff8a00', heart: '#ff3b5c', star: '#ffb800', search: '#2160ff', home: '#14c36a', settings: '#6b6f80',
+  user: '#8338ec', chat: '#0aa5b8', send: '#2160ff', check: '#14c36a', trash: '#ff4f5e', download: '#2160ff', upload: '#8338ec',
+  lock: '#5a5cf0', calendar: '#ff4f5e', camera: '#6b6f80', sparkles: '#a855f7', phone: '#14c36a', link: '#2160ff',
+  'credit-card': '#0f9d8a', plus: '#2160ff', 'arrow-right': '#2160ff', refresh: '#0aa5b8', eye: '#5a5cf0', sun: '#f29a00',
+  bolt: '#ffb800', gift: '#ec4592', folder: '#2f7cf6', cart: '#ff6b1a',
+};
+// a twin wears its icon's colour (filled in below, once TWINS is known)
+
+/** A full heart, w wide, centred on cx, cy. */
+const heartD = (cx: number, cy: number, w: number) => {
+  const k = w / 38, P = (x: number, y: number) => `${+(cx + (x - 24) * k).toFixed(2)} ${+(cy + (y - 24.25) * k).toFixed(2)}`;
+  return `M${P(24, 41)}C${P(22.8, 41)} ${P(21.6, 40.6)} ${P(20.7, 39.8)}C${P(13.2, 33.4)} ${P(5, 26.6)} ${P(5, 17.8)}C${P(5, 12.1)} ${P(9.4, 7.5)} ${P(15, 7.5)}C${P(18.6, 7.5)} ${P(21.9, 9.4)} ${P(24, 12.3)}C${P(26.1, 9.4)} ${P(29.4, 7.5)} ${P(33, 7.5)}C${P(38.6, 7.5)} ${P(43, 12.1)} ${P(43, 17.8)}C${P(43, 26.6)} ${P(34.8, 33.4)} ${P(27.3, 39.8)}C${P(26.4, 40.6)} ${P(25.2, 41)} ${P(24, 41)}Z`;
+};
+/** A point at distance r from (cx, cy), angle th degrees counter-clockwise from the right. */
+const at3 = (cx: number, cy: number, r: number, th: number): Pt => [+(cx + r * Math.cos((th * Math.PI) / 180)).toFixed(2), +(cy - r * Math.sin((th * Math.PI) / 180)).toFixed(2)];
+const rad = (a: number) => (a * Math.PI) / 180;
+const at = (cx: number, cy: number, r: number, a: number): Pt => [cx + r * Math.cos(rad(a - 90)), cy + r * Math.sin(rad(a - 90))];
+/** A star with n points, outer and inner radius. */
+const starPts = (cx: number, cy: number, n: number, R: number, r: number): Pt[] =>
+  Array.from({ length: n * 2 }, (_, i) => at(cx, cy, i % 2 ? r : R, (i * 180) / n));
+/** A gear as one path: n flat-topped teeth between root r and tip R (tip and base in degrees), every corner filleted, the roots following the circle. */
+const gearD = (cx: number, cy: number, n: number, R: number, r: number, tip: number, base: number, rt: number, rr: number) => {
+  const c: [Pt, number][] = [], s = 360 / n, f = (v: number) => +v.toFixed(2);
+  for (let t = 0; t < n; t++) {
+    const a = t * s;
+    c.push([at(cx, cy, r, a - base / 2), rr], [at(cx, cy, R, a - tip / 2), rt], [at(cx, cy, R, a + tip / 2), rt], [at(cx, cy, r, a + base / 2), rr]);
+    for (const i of [1, 2]) c.push([at(cx, cy, r, a + base / 2 + ((s - base) * i) / 3), 0]);
+  }
+  const u = (p: Pt, q: Pt): Pt => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]); return [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; };
+  return c.map(([p, rad], i) => {
+    const m = i ? 'L' : 'M';
+    if (!rad) return `${m}${f(p[0])} ${f(p[1])}`;
+    const a = u(p, c[(i + c.length - 1) % c.length][0]), b = u(p, c[(i + 1) % c.length][0]);
+    const th = Math.acos(a[0] * b[0] + a[1] * b[1]), t = rad / Math.tan(th / 2), h = (4 / 3) * Math.tan((Math.PI - th) / 4) * rad;
+    const p1 = [p[0] + a[0] * t, p[1] + a[1] * t], p2 = [p[0] + b[0] * t, p[1] + b[1] * t];
+    return `${m}${f(p1[0])} ${f(p1[1])}C${f(p1[0] - a[0] * h)} ${f(p1[1] - a[1] * h)} ${f(p2[0] - b[0] * h)} ${f(p2[1] - b[1] * h)} ${f(p2[0])} ${f(p2[1])}`;
+  }).join('') + 'Z';
+};
+/** A four-pointed sparkle with concave sides. */
+const sparkle = (cx: number, cy: number, R: number) => {
+  const q = R * 0.08, h = R * 0.68;
+  return `M${cx} ${cy - R}C${cx + q} ${cy - R + h} ${cx + R - h} ${cy - q} ${cx + R} ${cy}C${cx + R - h} ${cy + q} ${cx + q} ${cy + R - h} ${cx} ${cy + R}C${cx - q} ${cy + R - h} ${cx - R + h} ${cy + q} ${cx - R} ${cy}C${cx - R + h} ${cy - q} ${cx - q} ${cy - R + h} ${cx} ${cy - R}Z`;
+};
+
+/** A circle as four cubic arcs, for paths that need one (a ring cut from a shape). */
+const circleD = (cx: number, cy: number, r: number) => {
+  const k = r * 0.5523;
+  return `M${cx} ${cy - r}C${cx + k} ${cy - r} ${cx + r} ${cy - k} ${cx + r} ${cy}C${cx + r} ${cy + k} ${cx + k} ${cy + r} ${cx} ${cy + r}C${cx - k} ${cy + r} ${cx - r} ${cy + k} ${cx - r} ${cy}C${cx - r} ${cy - k} ${cx - k} ${cy - r} ${cx} ${cy - r}Z`;
+};
+/** A line that wipes away at the start, then draws itself on from `from`, over `len` frames. */
+const drawOn = (from: number, len = 14): Key[] => [[0, { d: 1 }, 'linear'], [3, { d: 0, o: 0 }], [from, { d: 0, o: 0 }, 'linear'], [from + 1, { d: 0.04 }, 'out'], [from + len, { d: 1 }]];
+/** The same keyframes a few frames later, with each move scaled: a part that follows the body a beat behind. */
+const lag = (k: Key[], by: number, amp = 1): Key[] => k.map(([t, p, e]) => [t + by, Object.fromEntries(Object.entries(p).map(([n, v]) => [n, n === 'r' || n === 'dx' || n === 'dy' ? (v as number) * amp : v])) as Pose, e]);
+
+// ---------- shared moves ----------
+const coinHop: Key[] = [[0, {}, 'in'], [6, { dy: 1.2, s: [1.08, 0.9] }, 'out'], [13, { dy: -3.5, s: [0.04, 1.02] }, 'linear'], [20, { dy: -5 }, 'linear'], [27, { dy: -3.5, s: [0.04, 1] }, 'in'], [34, { dy: 0.8, s: [1.1, 0.9] }, 'out'], [42, { dy: -0.4, s: [0.98, 1.02] }, 'inOut'], [50, {}]];
+const coinEdge: Key[] = [[0, { o: 0 }, 'in'], [6, { dy: 1.2, o: 0 }, 'out'], [11, { dy: -3, o: 0 }], [13, { dy: -3.5 }], [15, { dy: -4, o: 0 }], [25, { dy: -4, o: 0 }], [27, { dy: -3.5 }], [29, { dy: -3, o: 0 }, 'in'], [34, { dy: 0.8, o: 0 }], [50, { o: 0 }]];
+const bellSwing: Key[] = [[0, {}, 'in'], [4, { r: -4 }, 'out'], [12, { r: 15 }, 'inOut'], [22, { r: -11 }, 'inOut'], [31, { r: 7 }, 'inOut'], [39, { r: -3.5 }, 'inOut'], [46, { r: 1.5 }, 'inOut'], [52, {}]];
+const heartBeat: Key[] = [[0, {}, 'in'], [5, { s: 0.9 }, 'out'], [11, { s: 1.18 }, 'inOut'], [17, { s: 0.96 }, 'out'], [23, { s: 1.1 }, 'inOut'], [36, {}]];
+const lensScan: Key[] = [[0, {}, 'inOut'], [10, { dx: -2, dy: -2, r: -6 }, 'inOut'], [20, { dx: 2, dy: -2.5, r: 4 }, 'inOut'], [30, { dx: 2, dy: 1.5, r: 6 }, 'inOut'], [40, { dx: -1, dy: 1 }, 'inOut'], [48, {}]];
+const planeFly: Key[] = [[0, {}, 'in'], [8, { dx: -3, dy: 3, s: 0.94, r: -4 }, 'in'], [20, { dx: 16, dy: -16, s: 0.8, o: 0 }], [21, { dx: -14, dy: 14, s: 0.85, o: 0 }, 'out'], [40, { dx: 0.6, dy: -0.6 }, 'inOut'], [48, {}]];
+const lidLift: Key[] = [[0, {}, 'in'], [5, { r: 2, dy: 0.4 }, 'out'], [16, { r: -12, dy: -1.5 }, 'inOut'], [30, { r: -12, dy: -1.5 }, 'in'], [38, { r: 1.5, dy: 0.3 }, 'out'], [44, { r: -0.6 }, 'inOut'], [50, {}]];
+const binSettle: Key[] = [[30, {}, 'in'], [38, { s: [1.04, 0.96] }, 'out'], [48, {}]];
+const drop: Key[] = [[0, {}, 'in'], [6, { dy: -2 }, 'in'], [16, { dy: 10, o: 0 }], [17, { dy: -11, o: 0 }, 'out'], [30, { dy: 1 }, 'inOut'], [38, {}]];
+const rise: Key[] = [[0, {}, 'in'], [6, { dy: 2 }, 'in'], [16, { dy: -10, o: 0 }], [17, { dy: 11, o: 0 }, 'out'], [30, { dy: -1 }, 'inOut'], [38, {}]];
+const shackle: Key[] = [[0, {}, 'out'], [10, { dy: -3 }], [18, { dy: -3, r: 20 }, 'inOut'], [36, { dy: -3, r: 20 }, 'inOut'], [44, { dy: -3 }, 'in'], [50, { dy: 0.5 }, 'out'], [56, {}]];
+const ring: Key[] = [[0, {}, 'inOut'], [4, { r: -12 }, 'inOut'], [8, { r: 12 }, 'inOut'], [12, { r: -12 }, 'inOut'], [16, { r: 10 }, 'inOut'], [20, { r: -7 }, 'inOut'], [24, { r: 4 }, 'inOut'], [28, {}]];
+const cardTilt: Key[] = [[0, {}, 'in'], [6, { dy: 1, r: 1 }, 'out'], [18, { dy: -3.5, r: -5 }, 'inOut'], [30, { dy: 0.6, r: 1.2 }, 'inOut'], [40, {}]];
+/** The eye closes: the almond fades as it narrows and a closed lid shows for a moment; nothing thins to a hairline. */
+const blink: Key[] = [[0, {}, 'in'], [4, { s: [1, 0.5], o: 0 }], [10, { s: [1, 0.5], o: 0 }, 'out'], [16, { s: [1, 1.03] }, 'inOut'], [20, {}]];
+const lidShow: Key[] = [[0, { o: 0 }], [3, { o: 0 }], [5, {}], [9, {}], [11, { o: 0 }]];
+const look: Key[] = [[0, {}, 'in'], [4, { o: 0 }], [10, { o: 0 }, 'out'], [15, {}], [20, {}, 'inOut'], [30, { dx: -3.25 }], [38, { dx: -3.25 }, 'inOut'], [48, { dx: 3.25 }], [54, { dx: 3.25 }, 'inOut'], [64, {}]];
+const giftLid: Key[] = [[0, {}, 'in'], [6, { dy: 1.4 }, 'out'], [16, { dy: -5.6, r: -6 }, 'inOut'], [26, { dy: -4.9, r: 4.5 }, 'in'], [34, { dy: 0.4 }, 'out'], [42, {}]];
+const giftBox: Key[] = [[0, {}, 'in'], [6, { s: [1.05, 0.92] }, 'out'], [14, {}], [30, {}, 'in'], [36, { s: [1.04, 0.95] }, 'out'], [46, {}]];
+const cartRoll: Key[] = [[0, {}, 'in'], [6, { dx: -2, r: -3 }, 'out'], [18, { dx: 3, r: 4 }, 'inOut'], [30, { dx: -0.6, r: -1 }, 'inOut'], [38, {}]];
+const flapOpen: Key[] = [[0, {}, 'out'], [12, { s: [1, 0.86] }], [34, { s: [1, 0.86] }, 'in'], [42, { s: [1.01, 1.02] }, 'out'], [50, {}]];
+const bubblePop: Key[] = [[0, {}, 'in'], [6, { s: [1.05, 0.94] }, 'out'], [16, { s: [0.96, 1.07], dy: -1.5 }, 'inOut'], [28, { s: [1.02, 0.98] }, 'inOut'], [38, {}]];
+const ghostDrift = (dx: number, dy: number, at = 18): Key[] => [[0, {}, 'in'], [6, { dx: -dx * 0.2, dy: -dy * 0.2 }, 'out'], [at, { dx, dy, o: 0.4 }, 'inOut'], [at + 26, {}]];
+/** A piece behind that slides a little and back, without fading. */
+const pageDrift = (dx: number, dy: number, at = 18): Key[] => [[0, {}, 'in'], [6, { dx: -dx * 0.2, dy: -dy * 0.2 }, 'out'], [at, { dx, dy }, 'inOut'], [at + 26, {}]];
+const pageNudge: Key[] = [[0, {}, 'in'], [6, { dy: 1 }, 'out'], [16, { dy: -1.5 }, 'inOut'], [30, {}]];
+const badge: Key[] = [[0, {}, 'in'], [8, { s: 0.7 }, 'back'], [24, {}]];
+const swingTag: Key[] = [[0, {}, 'in'], [5, { r: 4 }, 'out'], [14, { r: -16 }, 'inOut'], [24, { r: 11 }, 'inOut'], [33, { r: -6 }, 'inOut'], [41, { r: 3 }, 'inOut'], [48, {}]];
+const pinDrop: Key[] = [[0, {}, 'in'], [5, { s: [1.06, 0.92] }, 'out'], [16, { dy: -3.5, s: [0.96, 1.05] }, 'in'], [24, { dy: 0.4, s: [1.07, 0.93] }, 'out'], [32, { dy: -0.8, s: [0.98, 1.02] }, 'inOut'], [40, {}]];
+const nibWrite: Key[] = [[0, {}, 'in'], [6, { r: 4 }, 'out'], [18, { r: -14, dx: -2, dy: -1 }, 'inOut'], [32, { r: 6, dx: 2 }, 'inOut'], [44, {}]];
+const caseLift: Key[] = [[0, {}, 'in'], [6, { dy: 1, s: [1.04, 0.95] }, 'out'], [18, { dy: -4, r: -6, s: [0.98, 1.03] }, 'in'], [28, { dy: 0.6, r: 2, s: [1.04, 0.96] }, 'out'], [38, { r: -0.8 }, 'inOut'], [46, {}]];
+const envelope: Key[] = [[4, {}, 'in'], [8, { s: [1.03, 0.97] }, 'out'], [18, {}], [48, {}, 'in'], [52, { s: [1.03, 0.96] }, 'out'], [62, {}]];
+const tilt: Key[] = [[0, {}, 'in'], [6, { r: 2, dy: 0.5 }, 'out'], [16, { r: -6, dy: -1.5 }, 'inOut'], [28, { r: 3 }, 'inOut'], [38, {}]];
+const dayPop = (t: number): Key[] => [[t, {}, 'in'], [t + 5, { s: 0.3 }, 'back'], [t + 16, {}]];
+const rowFill = (t: number): Key[] => [[t - 6, {}, 'in'], [t, { s: [0.1, 1] }, 'out'], [t + 16, {}]];
+const barGrow = (t: number): Key[] => [[t, {}, 'in'], [t + 8, { s: [1, 0.2] }, 'back'], [t + 24, {}]];
+const dotWave = (i: number, base = 4): Key[] => [[base + 5 * i, {}, 'inOut'], [base + 5 * i + 6, { dy: -3 }, 'inOut'], [base + 5 * i + 12, {}], [base + 30 + 5 * i, {}, 'inOut'], [base + 36 + 5 * i, { dy: -3 }, 'inOut'], [base + 42 + 5 * i, {}]];
+const replyDots = (i: number): Key[] => [[4, {}, 'in'], [10, { s: 0.6 }, 'back'], [22 + 3 * i, {}, 'out'], [28 + 3 * i, { dy: -1 }, 'inOut'], [36 + 3 * i, {}]];
+const arrowShoot: Key[] = [[0, {}, 'inOut'], [6, { dx: -3 }, 'in'], [16, { dx: 16, o: 0 }], [17, { dx: -14, o: 0 }, 'out'], [32, { dx: 1 }, 'inOut'], [40, {}]];
+const spin: Key[] = [[0, {}, 'in'], [8, { r: -30 }, 'out'], [38, { r: 372 }, 'inOut'], [46, { r: 360 }]];
+const linkPull = (dir: 1 | -1): Key[] => [[0, {}, 'in'], [6, { dx: 0.8 * dir, dy: -0.8 * dir }, 'out'], [16, { dx: -2.8 * dir, dy: 2.8 * dir }, 'in'], [26, { dx: 0.6 * dir, dy: -0.6 * dir }, 'out'], [34, {}]];
+
+/** A speech bubble with its tail drawn as one shape, so the outline runs round both without a seam. */
+const BUBBLE = 'M13 9H33C37.4 9 41 12.6 41 17V27C41 31.4 37.4 35 33 35H21L13.9 40.8C12.2 42.2 9.8 40.8 10.1 38.6L10.6 34.4C7.4 33.1 5 30.3 5 27V17C5 12.6 8.6 9 13 9Z';
+/** A bell whose sides run in one curve from the dome to a rounded rim; no shoulder, no knob. */
+const BELL = 'M24 7C17.1 7 12.9 12.4 12.9 19C12.9 25.8 11.2 29.4 9.4 31.3C8.1 32.7 9 35 10.9 35H37.1C39 35 39.9 32.7 38.6 31.3C36.8 29.4 35.1 25.8 35.1 19C35.1 12.4 30.9 7 24 7Z';
+const PIN = 'M24 42.5C22.6 42.5 21.3 41.9 20.4 40.8C15.9 35.3 11 27.7 11 19.5C11 12.3 16.8 6.5 24 6.5S37 12.3 37 19.5C37 27.7 32.1 35.3 27.6 40.8C26.7 41.9 25.4 42.5 24 42.5Z';
+const EYE = 'M4 24C8.5 15.5 15.8 11 24 11C32.2 11 39.5 15.5 44 24C39.5 32.5 32.2 37 24 37C15.8 37 8.5 32.5 4 24Z';
+/** A house in one outline: rounded ridge and eaves, soft feet; no chimney. */
+const HOUSE = 'M14 41C11.24 41 9 38.76 9 36V23.11C9 22.4 9.3 21.73 9.83 21.26L21.66 10.61C22.99 9.41 25.01 9.41 26.34 10.61L38.17 21.26C38.7 21.73 39 22.4 39 23.11V36C39 38.76 36.76 41 34 41Z';
+/** A paper plane, mirror-symmetric about its 45-degree spine, every tip rounded. */
+const PLANE = 'M36.08 9.04C38.2 8.19 40.31 10.3 39.46 12.42L29.58 37.06C28.76 39.1 25.84 39.05 25.09 36.98L21.69 27.53C21.57 27.19 21.31 26.93 20.97 26.81L11.52 23.41C9.45 22.66 9.4 19.74 11.44 18.92Z';
+const BIN = 'M11.68 19.46C11.58 18.41 12.41 17.5 13.47 17.5H34.53C35.59 17.5 36.42 18.41 36.32 19.46L34.67 37.41C34.46 39.73 32.52 41.5 30.19 41.5H17.81C15.48 41.5 13.54 39.73 13.33 37.41Z';
+const bubbleSay: Key[] = [[0, {}, 'in'], [5, { s: [1.04, 0.95] }, 'out'], [14, { s: [0.97, 1.05] }, 'inOut'], [24, {}]];
+
+const DRAWN = {
+  // A video bubble that bounces like a held breath, its play button nudging forward
+  'video-message': [
+    { role: 'main', type: 'path', d: BUBBLE, pivot: [12, 40], k: bubblePop },
+    { role: 'accent', type: 'poly', pts: [[19.5, 16.5], [19.5, 27.5], [28.5, 22]], round: 1.6, pivot: [12, 40], k: [[0, {}, 'in'], [6, { s: [1.05, 0.94] }, 'out'], [16, { s: [0.96, 1.07], dy: -1.5, dx: 1.2 }, 'inOut'], [28, { s: [1.02, 0.98] }, 'inOut'], [38, {}]] },
+  ],
+  // Cards fanning out like a hand of photos; the heart beats twice
+  'social-post': [
+    { role: 'tint', type: 'rect', x: 20, y: 10, w: 17, h: 25, r: 4, rot: 7, k: [[2, {}, 'in'], [8, { r: -1 }, 'out'], [22, { r: 5, dx: 1.5 }, 'inOut'], [46, {}]] },
+    { role: 'main', type: 'rect', x: 9, y: 11, w: 19, h: 28, r: 4.5, rot: -6, k: [[0, {}, 'in'], [6, { r: 2, s: 0.97 }, 'out'], [20, { r: -8, dx: -2.5, dy: -1 }, 'inOut'], [44, {}]] },
+    { role: 'accent', type: 'path', d: heartD(18.4, 25.4, 9.5), pivot: [18.4, 25.4], rot: -6, k: [[0, {}, 'in'], [6, { r: 2, s: 0.85 }, 'out'], [16, { r: -8, dx: -2.5, dy: -1, s: 1.25 }, 'inOut'], [24, { r: -8, dx: -2.5, dy: -1, s: 1.02 }, 'out'], [30, { r: -8, dx: -2.5, dy: -1, s: 1.15 }, 'inOut'], [44, {}]] },
+  ],
+  // A photo the frame crops into, the sun rising over the hills
+  'image': [
+    { role: 'main', type: 'rect', x: 10, y: 13, w: 28, h: 22, r: 4.5, k: [[0, {}, 'in'], [6, { s: 0.97 }, 'out'], [18, { s: 1.03 }, 'inOut'], [34, {}]] },
+    { role: 'accent', type: 'poly', pts: [[13.5, 31.5], [20, 23], [24.5, 28], [27.5, 25.5], [34.5, 31.5]], round: 1.2, k: [[0, {}, 'inOut'], [18, { dx: -1 }, 'inOut'], [36, {}]] },
+    { role: 'accent', type: 'circle', cx: 29.5, cy: 20.5, r: 2.6, k: [[0, {}, 'in'], [8, { dy: 1.2, s: 0.85 }, 'out'], [22, { dy: -0.8, dx: 0.6, s: 1.1 }, 'inOut'], [40, {}]] },
+  ],
+  // Bars that dip and spring up one after another
+  'presentation': [
+    { role: 'main', type: 'rect', x: 7, y: 14, w: 30, h: 21, r: 4, k: [[0, {}, 'in'], [6, { s: 0.98 }, 'out'], [18, { s: 1.02 }, 'inOut'], [34, {}]] },
+    { role: 'accent', type: 'rect', x: 13, y: 26, w: 4, h: 4, r: 1.2, origin: 'bottom', k: barGrow(6) },
+    { role: 'accent', type: 'rect', x: 20, y: 22.5, w: 4, h: 7.5, r: 1.2, origin: 'bottom', k: barGrow(10) },
+    { role: 'accent', type: 'rect', x: 27, y: 19, w: 4, h: 11, r: 1.2, origin: 'bottom', k: barGrow(14) },
+    { role: 'main', overlap: true, type: 'line', pts: [[22, 35], [22, 41.5]], w: 2.6 },
+    { role: 'main', overlap: true, type: 'line', pts: [[16, 41.5], [28, 41.5]], w: 2.6 },
+  ],
+  // A case that crouches, gets picked up with a tilt, and is set down
+  'briefcase': [
+    { role: 'main', type: 'group', parts: [
+      { type: 'line', pts: [[17.5, 18], [17.5, 13.5], [26.5, 13.5], [26.5, 18]], w: 3 },
+      { type: 'rect', x: 6, y: 17, w: 32, h: 22, r: 5 },
+    ], pivot: [22, 39], k: caseLift },
+    { role: 'accent', type: 'line', pts: [[9.5, 27], [34.5, 27]], w: 2.6, pivot: [22, 39], k: caseLift },
+    { role: 'accent', type: 'rect', x: 19, y: 24, w: 6, h: 6, r: 1.8, pivot: [22, 39], k: caseLift },
+  ],
+  // An envelope whose flap folds open, then closes
+  'mail': [
+    { role: 'tint', type: 'poly', pts: [[8, 18.5], [24, 8], [40, 18.5]], round: 1.6, pivot: [24, 18.5], k: [[0, { o: 0, s: [1, 0] }], [9, { o: 0, s: [1, 0] }], [10, { s: [1, 0.05] }, 'out'], [22, {}], [38, {}, 'in'], [49, { s: [1, 0.05] }], [50, { o: 0, s: [1, 0] }]] },
+    { role: 'main', overlap: true, type: 'rect', x: 6, y: 18, w: 36, h: 23, r: 4.5, pivot: [24, 41], k: envelope },
+    { role: 'accent', type: 'line', pts: [[9, 21], [24, 31], [39, 21]], w: 2.6, pivot: [24, 21], k: [[0, {}, 'in'], [10, { s: [1, 0.05], o: 0 }], [49, { s: [1, 0.05], o: 0 }, 'out'], [60, {}]] },
+  ],
+  // A checklist that writes its lines, then ticks its badge
+  'checklist': [
+    { role: 'main', type: 'rect', x: 6, y: 9, w: 28, h: 33, r: 5, k: pageNudge },
+    { role: 'accent', type: 'line', pts: [[13, 18], [27, 18]], w: 2.6, k: drawOn(6, 10) },
+    { role: 'accent', type: 'line', pts: [[13, 25], [24, 25]], w: 2.6, k: drawOn(11, 10) },
+    { role: 'accent', type: 'line', pts: [[13, 32], [19, 32]], w: 2.6, k: drawOn(16, 8) },
+    { role: 'main', type: 'circle', cx: 34, cy: 34, r: 9, k: badge },
+    { role: 'accent', type: 'line', pts: [[30.6, 34.3], [32.9, 36.6], [37.2, 32]], w: 2.4, k: drawOn(20, 12) },
+  ],
+  // A document whose rows fill in from the left, the next page waiting behind
+  'document': [
+    { role: 'tint', extra: true, type: 'rect', x: 16, y: 4, w: 26, h: 33, r: 4.5, k: pageDrift(2.5, -2) },
+    { role: 'main', type: 'rect', x: 7, y: 10, w: 28, h: 33, r: 5, k: [[0, {}, 'in'], [6, { s: 0.97 }, 'out'], [18, { s: 1.03 }, 'inOut'], [32, {}]] },
+    { role: 'accent', type: 'rect', x: 12, y: 16, w: 18, h: 4, r: 1.4, pivot: [12, 18], k: rowFill(8) },
+    { role: 'accent', type: 'rect', x: 12, y: 23, w: 12, h: 4, r: 1.4, pivot: [12, 25], k: rowFill(12) },
+    { role: 'accent', type: 'rect', x: 26, y: 23, w: 4, h: 4, r: 1.4, pivot: [26, 25], k: rowFill(16) },
+    { role: 'accent', type: 'rect', x: 12, y: 30, w: 8, h: 4, r: 1.4, pivot: [12, 32], k: rowFill(20) },
+    { role: 'accent', type: 'rect', x: 22, y: 30, w: 8, h: 4, r: 1.4, pivot: [22, 32], k: rowFill(24) },
+  ],
+  // A person who nods while their reply pops up, its dots rippling
+  'person-chat': [
+    { role: 'main', type: 'group', parts: [
+      { type: 'circle', cx: 17, cy: 18, r: 7 },
+      { type: 'rect', x: 5, y: 28, w: 24, h: 15, r: 7.5 },
+    ], pivot: [17, 43], k: tilt },
+    { role: 'main', type: 'rect', x: 24.5, y: 18, w: 20, h: 15, r: 5.5, pivot: [25, 33], k: [[4, {}, 'in'], [10, { s: 0.6 }, 'back'], [24, {}]] },
+    { role: 'accent', type: 'circle', cx: 30.5, cy: 25.5, r: 1.6, pivot: [25, 33], k: replyDots(0) },
+    { role: 'accent', type: 'circle', cx: 34.5, cy: 25.5, r: 1.6, pivot: [25, 33], k: replyDots(1) },
+    { role: 'accent', type: 'circle', cx: 38.5, cy: 25.5, r: 1.6, pivot: [25, 33], k: replyDots(2) },
+  ],
+  // A price tag that swings on its hole and slowly comes to rest
+  'price-tag': [
+    { role: 'main', type: 'poly', pts: [[8, 9], [23, 9], [40, 26], [25, 41], [8, 24]], round: 2.4, pivot: [15.5, 16.5], k: swingTag },
+    { role: 'accent', hole: true, type: 'circle', cx: 15.5, cy: 16.5, r: 3.2, pivot: [15.5, 16.5], k: swingTag },
+  ],
+  // A pin that crouches, jumps and lands with a squash; the ground line shrinks while it's up
+  'location': [
+    { role: 'tint', extra: true, duo: true, type: 'line', pts: [[16.5, 46.5], [31.5, 46.5]], w: 3, k: [[0, {}, 'in'], [5, { s: [1.12, 1] }, 'out'], [16, { s: [0.5, 1], o: 0.5 }, 'in'], [24, { s: [1.2, 1] }, 'out'], [34, {}]] },
+    { role: 'main', type: 'path', d: PIN, pivot: [24, 42.5], k: pinDrop },
+    { role: 'accent', hole: true, type: 'circle', cx: 24, cy: 19.5, r: 5, pivot: [24, 42.5], k: pinDrop },
+  ],
+  // The minute hand winds back, sweeps a full hour, and the hour hand ticks on
+  'clock': [
+    { role: 'ghost', type: 'circle', cx: 24, cy: 24, r: 19.5, k: [[0, {}, 'out'], [20, { s: 1.06, o: 0.4 }, 'inOut'], [48, {}]] },
+    { role: 'main', type: 'circle', cx: 24, cy: 24, r: 15.5, k: [[0, {}, 'in'], [5, { s: 0.96 }, 'out'], [16, { s: 1.04 }, 'inOut'], [28, {}]] },
+    { role: 'accent', type: 'line', pts: [[24, 24], [24, 15]], w: 3, pivot: [24, 24], k: [[0, {}, 'in'], [6, { r: -15 }, 'out'], [44, { r: 360 }]] },
+    { role: 'accent', type: 'line', pts: [[24, 24], [30, 27.5]], w: 3, pivot: [24, 24], k: [[40, {}, 'in'], [44, { r: 8 }, 'back'], [52, {}]] },
+  ],
+  // A nib that leans into a stroke and lifts away
+  'pen-nib': [
+    { role: 'main', type: 'poly', pts: [[24, 6], [35, 23], [30, 36], [18, 36], [13, 23]], round: 1.8, soft: 1, pivot: [24, 40], k: nibWrite },
+    { role: 'tint', solid: true, type: 'rect', x: 17, y: 37, w: 14, h: 5, r: 2.5, pivot: [24, 40], k: nibWrite },
+    { role: 'accent', type: 'line', pts: [[24, 8.5], [24, 21]], w: 2.2, pivot: [24, 40], k: nibWrite },
+    { role: 'accent', type: 'circle', cx: 24, cy: 24, r: 3, pivot: [24, 40], k: nibWrite },
+  ],
+
+  // ---------- everyday set ----------
+  // A coin flipped off its stack: it crouches, flips once (its edge showing as it turns) and lands; the coin behind takes the bump
+  coin: [
+    { role: 'tint', extra: true, type: 'circle', cx: 32, cy: 13.5, r: 12, k: [[0, {}, 'in'], [6, { dy: 0.8 }, 'out'], [16, { dx: 0.8, dy: -0.8 }, 'inOut'], [32, {}, 'in'], [35, { dy: 0.6, s: [1.03, 0.97] }, 'out'], [44, {}]] },
+    { role: 'main', type: 'circle', cx: 24, cy: 21, r: 15, k: coinHop },
+    { role: 'accent', type: 'group', parts: [
+      { type: 'curve', d: 'M28.6 15.6C27.7 14.4 26.1 13.7 24 13.7C21.3 13.7 19.6 15.1 19.6 17.2C19.6 21.9 28.4 19.6 28.4 24.5C28.4 26.7 26.6 28.3 24 28.3C21.8 28.3 20.1 27.5 19.2 26.2', w: 2.6 },
+      { type: 'line', pts: [[24, 11], [24, 13.7]], w: 2.6 },
+      { type: 'line', pts: [[24, 28.3], [24, 31]], w: 2.6 },
+    ], cx: 24, cy: 21, k: coinHop },
+    { role: 'main', type: 'rect', x: 21.8, y: 6, w: 4.4, h: 30, r: 2.2, k: coinEdge },
+  ],
+  // A bell that winds back, swings out and rings down, the clapper a beat behind and swinging wider
+  // The bell swings out and rings down; the clapper follows a beat behind and swings wider
+  bell: [
+    { role: 'main', extra: true, type: 'group', parts: [
+      { type: 'curve', d: 'M9 4.5C6.4 7.5 5 11.2 4.8 15.2', w: 2.6 },
+      { type: 'curve', d: 'M39 4.5C41.6 7.5 43 11.2 43.2 15.2', w: 2.6 },
+    ], cx: 24, cy: 12, k: [[0, {}, 'out'], [10, { s: 0.9, o: 0.4 }, 'out'], [20, { s: 1.08 }, 'inOut'], [30, { s: 0.96, o: 0.6 }, 'out'], [40, { s: 1.05 }, 'inOut'], [52, {}]] },
+    { role: 'main', solid: true, type: 'path', d: 'M20 38.6H28C28 41 26.2 42.8 24 42.8S20 41 20 38.6Z', pivot: [24, 7], k: lag(bellSwing, 3, 1.3) },
+    { role: 'main', type: 'path', d: BELL, pivot: [24, 7], k: bellSwing },
+  ],
+  // Lub-dub: a heartbeat with a held breath before it; in the twin, rays burst off the shoulder
+  heart: [
+    { role: 'main', extra: true, type: 'line', pts: [at3(30.5, 19.9, 14.8, 28), at3(30.5, 19.9, 18.6, 28)], w: 2.6, k: drawOn(10, 9) },
+    { role: 'main', extra: true, type: 'line', pts: [at3(30.5, 19.9, 14.8, 54), at3(30.5, 19.9, 18.6, 54)], w: 2.6, k: drawOn(13, 9) },
+    { role: 'main', extra: true, type: 'line', pts: [at3(30.5, 19.9, 14.8, 80), at3(30.5, 19.9, 18.6, 80)], w: 2.6, k: drawOn(16, 9) },
+    { role: 'main', type: 'path', d: heartD(22, 26, 36), k: heartBeat },
+  ],
+  // A star that winds up and turns one point, landing exactly where it started; a sparkle twinkles
+  star: [
+    { role: 'main', extra: true, type: 'path', d: sparkle(39.5, 9, 5.5), k: [[10, {}, 'in'], [16, { s: 0.2 }, 'back'], [30, { r: 90, s: 1.15 }, 'inOut'], [40, { r: 90 }]] },
+    { role: 'main', type: 'poly', pts: starPts(22, 26, 5, 17.5, 8), round: 2.4, soft: 1.6, pivot: [22, 26], k: [[0, {}, 'in'], [8, { r: -12, s: 0.88 }, 'out'], [30, { r: 84, s: 1.08 }, 'inOut'], [40, { r: 72 }]] },
+  ],
+  // A magnifier that looks around in a small circle
+  search: [
+    { role: 'main', type: 'group', parts: [
+      { type: 'circle', cx: 21, cy: 21, r: 12 },
+      { type: 'line', pts: [[30.5, 30.5], [38.5, 38.5]], w: 3.4 },
+    ], pivot: [21, 21], k: lensScan },
+    { role: 'accent', type: 'circle', cx: 21, cy: 21, r: 9, outline: [], pivot: [21, 21], k: lensScan },
+  ],
+  // A house that squashes and springs, then opens its arched door to you
+  home: [
+    { role: 'main', type: 'path', d: HOUSE, pivot: [24, 41], k: [[0, {}, 'in'], [6, { s: [1.06, 0.92] }, 'out'], [16, { s: [0.96, 1.06], dy: -1.5 }, 'inOut'], [26, { s: [1.02, 0.98] }, 'inOut'], [34, {}]] },
+    { role: 'accent', type: 'path', d: 'M19.5 42V31.5C19.5 29.6 21.1 28 23 28H25C26.9 28 28.5 29.6 28.5 31.5V42Z', outline: [{ type: 'path', d: 'M19.5 40V31.5C19.5 29.6 21.1 28 23 28H25C26.9 28 28.5 29.6 28.5 31.5V40Z' }], pivot: [19.5, 42], k: [[14, {}, 'inOut'], [24, { s: [0.45, 1] }], [38, { s: [0.45, 1] }, 'back'], [48, {}]] },
+  ],
+  // A gear that winds back, turns an eighth and settles a tooth on, so nothing jumps
+  settings: [
+    { role: 'main', type: 'path', d: gearD(24, 24, 8, 19, 14.4, 20, 29, 1.6, 1.5), pivot: [24, 24], k: [[0, {}, 'in'], [6, { r: -12 }, 'out'], [30, { r: 51 }, 'inOut'], [38, { r: 45 }]] },
+    { role: 'accent', hole: true, type: 'circle', cx: 24, cy: 24, r: 6.5 },
+  ],
+  // Shoulders squash, the head bobs up a beat later
+  user: [
+    { role: 'main', type: 'path', d: 'M9.5 38.5V36.5C9.5 31.2 15.8 27 24 27S38.5 31.2 38.5 36.5V38.5C38.5 40.7 36.7 42.5 34.5 42.5H13.5C11.3 42.5 9.5 40.7 9.5 38.5Z', pivot: [24, 42.5], k: [[0, {}, 'in'], [6, { s: [1.06, 0.92] }, 'out'], [16, { s: [0.97, 1.04] }, 'inOut'], [26, {}]] },
+    { role: 'main', type: 'circle', cx: 24, cy: 15, r: 7.5, k: [[0, {}, 'in'], [7, { dy: 1.5 }, 'out'], [17, { dy: -3 }, 'inOut'], [28, { dy: 0.5 }, 'inOut'], [36, {}]] },
+  ],
+  // A chat bubble, typing: three dots in a wave, twice
+  chat: [
+    { role: 'tint', extra: true, type: 'rect', x: 16, y: 2, w: 30, h: 22, r: 7, k: pageDrift(1.5, -1.5, 16) },
+    { role: 'main', type: 'path', d: BUBBLE, pivot: [12, 40], k: bubbleSay },
+    { role: 'accent', type: 'circle', cx: 15, cy: 22, r: 2.6, k: dotWave(0) },
+    { role: 'accent', type: 'circle', cx: 23, cy: 22, r: 2.6, k: dotWave(1) },
+    { role: 'accent', type: 'circle', cx: 31, cy: 22, r: 2.6, k: dotWave(2) },
+  ],
+  // A paper plane that pulls back, launches off the corner and glides back in
+  send: [
+    { role: 'main', extra: true, type: 'line', pts: [[7.5, 35.5], [13.5, 29.5]], w: 2.6, k: [[0, {}, 'out'], [10, { o: 0 }], [34, { o: 0 }, 'inOut'], [48, {}]] },
+    { role: 'main', extra: true, type: 'line', pts: [[12.5, 40.5], [16.5, 36.5]], w: 2.6, k: [[2, {}, 'out'], [12, { o: 0 }], [38, { o: 0 }, 'inOut'], [52, {}]] },
+    { role: 'main', type: 'path', d: PLANE, pivot: [23.5, 24], k: planeFly },
+    { role: 'accent', type: 'line', pts: [[21.5, 27], [31.4, 17.1]], w: 3.4, pivot: [23.5, 24], k: planeFly },
+  ],
+  // A circle that gathers itself, then the tick draws on
+  check: [
+    { role: 'ghost', type: 'circle', cx: 24, cy: 24, r: 21.5, k: [[0, {}, 'inOut'], [22, { r: 30, o: 0.4 }, 'inOut'], [46, {}]] },
+    { role: 'main', type: 'circle', cx: 24, cy: 24, r: 16.5, k: [[0, {}, 'in'], [6, { s: 0.92 }, 'out'], [16, { s: 1.06 }, 'inOut'], [26, {}]] },
+    { role: 'accent', type: 'line', pts: [[16.8, 24.6], [21.8, 29.4], [31.4, 19.2]], w: 3.4, k: drawOn(10, 16) },
+  ],
+  // A lid that lifts on its hinge and drops shut; the bin settles under it
+  trash: [
+    { role: 'main', type: 'path', d: BIN, pivot: [24, 42], k: binSettle },
+    { role: 'accent', type: 'line', pts: [[20, 23.5], [20.5, 35.5]], w: 2.6, pivot: [24, 42], k: binSettle },
+    { role: 'accent', type: 'line', pts: [[28, 23.5], [27.5, 35.5]], w: 2.6, pivot: [24, 42], k: binSettle },
+    { role: 'main', type: 'group', parts: [
+      { type: 'line', pts: [[7.5, 12.5], [40.5, 12.5]], w: 3.4 },
+      { type: 'curve', d: 'M18.5 12.5V9.8C18.5 8 20 6.5 21.8 6.5H26.2C28 6.5 29.5 8 29.5 9.8V12.5', w: 3.4 },
+    ], pivot: [9, 13], k: lidLift },
+  ],
+  // The arrow lifts, drops through the tray and lands back in place; the tray takes the weight
+  download: [
+    { role: 'main', duo: true, type: 'curve', d: 'M8 30V36.5C8 38.2 9.3 39.5 11 39.5H37C38.7 39.5 40 38.2 40 36.5V30', w: 3.6, pivot: [24, 40], k: [[26, {}, 'in'], [30, { s: [1.05, 0.88] }, 'out'], [42, {}]] },
+    { role: 'main', type: 'group', parts: [
+      { type: 'line', pts: [[24, 7], [24, 28]], w: 3.6 },
+      { type: 'line', pts: [[15, 19.5], [24, 28.5], [33, 19.5]], w: 3.6 },
+    ], k: drop },
+  ],
+  // The arrow dips, shoots up out of the tray and comes back down into place
+  upload: [
+    { role: 'main', duo: true, type: 'curve', d: 'M8 30V36.5C8 38.2 9.3 39.5 11 39.5H37C38.7 39.5 40 38.2 40 36.5V30', w: 3.6, pivot: [24, 40], k: [[2, {}, 'in'], [6, { s: [1.05, 0.9] }, 'out'], [18, {}]] },
+    { role: 'main', type: 'group', parts: [
+      { type: 'line', pts: [[24, 28], [24, 7]], w: 3.6 },
+      { type: 'line', pts: [[15, 15.5], [24, 6.5], [33, 15.5]], w: 3.6 },
+    ], k: rise },
+  ],
+  // A padlock: the shackle pops, swings open, swings back and clicks shut
+  lock: [
+    { role: 'main', type: 'curve', d: 'M15.5 22V15.5C15.5 10.8 19.3 7 24 7C28.7 7 32.5 10.8 32.5 15.5V28', w: 3.8, pivot: [32.5, 22], k: shackle },
+    { role: 'main', type: 'rect', x: 9, y: 21, w: 30, h: 21, r: 6, pivot: [24, 42], k: [[48, {}, 'in'], [51, { s: [1.03, 0.96], dy: 0.4 }, 'out'], [60, {}]] },
+    { role: 'accent', type: 'group', parts: [
+      { type: 'circle', cx: 24, cy: 30, r: 3 },
+      { type: 'line', pts: [[24, 31], [24, 35.5]], w: 2.6 },
+    ], cx: 24, cy: 31.5, k: [[48, {}, 'in'], [52, { s: 1.3 }, 'back'], [62, {}]] },
+  ],
+  // The top page flips, the days pop in one by one
+  calendar: [
+    { role: 'main', type: 'rect', x: 6.5, y: 10, w: 35, h: 32, r: 6, k: [[0, {}, 'in'], [5, { s: 0.97 }, 'out'], [16, { s: 1.02 }, 'inOut'], [26, {}]] },
+    { role: 'tint', overlap: true, type: 'path', d: 'M6.5 16C6.5 12.7 9.2 10 12.5 10H35.5C38.8 10 41.5 12.7 41.5 16V18.5H6.5Z', outline: [{ type: 'line', pts: [[8, 18.5], [40, 18.5]], w: 3 }] },
+    { role: 'main', overlap: true, type: 'line', pts: [[16, 6], [16, 13]], w: 3.4, k: [[0, {}, 'out'], [8, { dy: -1.5 }, 'inOut'], [18, {}]] },
+    { role: 'main', overlap: true, type: 'line', pts: [[32, 6], [32, 13]], w: 3.4, k: [[2, {}, 'out'], [10, { dy: -1.5 }, 'inOut'], [20, {}]] },
+    { role: 'accent', type: 'rect', x: 12, y: 23, w: 5, h: 5, r: 1.5, k: dayPop(10) },
+    { role: 'accent', type: 'rect', x: 21.5, y: 23, w: 5, h: 5, r: 1.5, k: dayPop(13) },
+    { role: 'accent', type: 'rect', x: 31, y: 23, w: 5, h: 5, r: 1.5, k: dayPop(16) },
+    { role: 'accent', type: 'rect', x: 12, y: 31.5, w: 5, h: 5, r: 1.5, k: dayPop(19) },
+    { role: 'accent', type: 'rect', x: 21.5, y: 31.5, w: 5, h: 5, r: 1.5, k: dayPop(22) },
+  ],
+  // The shutter closes and opens, the body clicks, the flash fires
+  camera: [
+    { role: 'main', type: 'group', parts: [
+      { type: 'poly', pts: [[16, 14.5], [19, 9], [29, 9], [32, 14.5]], round: 1.6, soft: 1 },
+      { type: 'rect', x: 5, y: 14, w: 38, h: 27, r: 6.5 },
+    ], pivot: [24, 41], k: [[0, {}, 'in'], [5, { s: [1.04, 0.94] }, 'out'], [14, { s: [0.98, 1.02] }, 'inOut'], [22, {}]] },
+    { role: 'accent', hole: true, type: 'circle', cx: 24, cy: 27.5, r: 8.6, pivot: [24, 41], k: [[0, {}, 'in'], [5, { s: [1.04, 0.94] }, 'out'], [14, { s: [0.98, 1.02] }, 'inOut'], [22, {}]] },
+    { role: 'main', solid: true, overlap: true, type: 'circle', cx: 24, cy: 27.5, r: 3.6, k: [[0, {}, 'in'], [6, { s: 0.3 }, 'out'], [16, { s: 1.15 }, 'inOut'], [26, {}]] },
+    { role: 'accent', type: 'rect', x: 33.5, y: 19.5, w: 4, h: 2.6, r: 1.3, k: [[4, {}], [6, { o: 0.15 }], [10, {}], [12, { o: 0.15 }], [18, {}]] },
+  ],
+  // Sparkles that gather and burst, one after another
+  sparkles: [
+    { role: 'main', type: 'path', d: sparkle(19, 27, 15), k: [[0, {}, 'in'], [8, { s: 0.75, r: -20 }, 'out'], [24, { s: 1.12, r: 8 }, 'inOut'], [36, {}]] },
+    { role: 'main', type: 'group', parts: [
+      { type: 'line', pts: [[37, 5.5], [37, 16.5]], w: 2.6 },
+      { type: 'line', pts: [[31.5, 11], [42.5, 11]], w: 2.6 },
+    ], cx: 37, cy: 11, k: [[6, {}, 'in'], [14, { s: 0.2 }, 'back'], [30, { r: 90 }]] },
+    { role: 'tint', type: 'line', pts: [[38, 36], [38, 36.01]], w: 4.4, k: [[12, {}, 'in'], [18, { s: 0 }, 'back'], [32, {}]] },
+  ],
+  // A handset that rings, its sound waves drawing out one after the other
+  phone: [
+    { role: 'tint', duo: true, type: 'curve', d: 'M27.5 15C30.2 15.6 32.3 17.7 32.9 20.4', w: 2.8, k: drawOn(8, 12) },
+    { role: 'tint', duo: true, type: 'curve', d: 'M28 8.4C33.6 9.4 38.5 14.3 39.5 19.9', w: 2.8, k: drawOn(14, 14) },
+    { role: 'main', type: 'path', d: 'M14.5 7.5C15.6 7.5 16.6 8.2 17 9.3L19.3 15.2C19.7 16.2 19.4 17.4 18.6 18.1L17.4 18.9C19.4 23.6 24.4 28.6 29.1 30.6L29.9 29.4C30.6 28.6 31.8 28.3 32.8 28.7L38.7 31C39.8 31.4 40.5 32.4 40.5 33.5V37C40.5 39 38.9 40.6 36.9 40.5C21.4 39.6 8.4 26.6 7.5 11.1C7.4 9.1 9 7.5 11 7.5Z', pivot: [24, 24], k: ring },
+  ],
+  // Two links that pull apart and snap back together
+  link: [
+    { role: 'main', type: 'curve', d: 'M20 15.5H14.5C9.8 15.5 6 19.3 6 24S9.8 32.5 14.5 32.5H20', w: 3.8, rot: -45, pivot: [24, 24], k: linkPull(1) },
+    { role: 'main', type: 'curve', d: 'M28 15.5H33.5C38.2 15.5 42 19.3 42 24S38.2 32.5 33.5 32.5H28', w: 3.8, rot: -45, pivot: [24, 24], k: linkPull(-1) },
+    { role: 'main', type: 'line', pts: [[17.5, 24], [30.5, 24]], w: 3.8, rot: -45, pivot: [24, 24] },
+  ],
+  // A card that tips up off the table while the one behind slides out
+  'credit-card': [
+    { role: 'tint', extra: true, type: 'rect', x: 10, y: 6, w: 34, h: 23, r: 5, k: pageDrift(2.5, -2, 16) },
+    { role: 'main', type: 'rect', x: 4, y: 13, w: 35, h: 26, r: 5, pivot: [22, 39], k: cardTilt },
+    { role: 'accent', type: 'line', pts: [[8.5, 21], [34.5, 21]], w: 3.4, pivot: [22, 39], k: cardTilt },
+    { role: 'accent', type: 'rect', x: 9, y: 28, w: 9, h: 5, r: 1.6, pivot: [22, 39], k: cardTilt },
+  ],
+  // The cross winds back and turns a quarter, landing where it began
+  plus: [
+    { role: 'main', type: 'circle', cx: 24, cy: 24, r: 17, k: [[0, {}, 'in'], [6, { s: 0.92 }, 'out'], [18, { s: 1.05 }, 'inOut'], [28, {}]] },
+    { role: 'accent', type: 'group', parts: [
+      { type: 'line', pts: [[24, 16.5], [24, 31.5]], w: 3.4 },
+      { type: 'line', pts: [[16.5, 24], [31.5, 24]], w: 3.4 },
+    ], cx: 24, cy: 24, k: [[0, {}, 'in'], [6, { r: -15, s: 0.85 }, 'out'], [26, { r: 100, s: 1.05 }, 'inOut'], [36, { r: 90 }]] },
+  ],
+  // The arrow draws back, shoots off to the right and slides in again from the left
+  'arrow-right': [
+    { role: 'main', type: 'line', pts: [[11, 24], [36, 24]], w: 3.8, k: arrowShoot },
+    { role: 'main', overlap: true, type: 'line', pts: [[27, 13], [38, 24], [27, 35]], w: 3.8, k: arrowShoot },
+  ],
+  // A wind-up, then one full turn with a little overrun
+  refresh: [
+    { role: 'main', type: 'curve', d: 'M38 24C38 31.7 31.7 38 24 38C16.3 38 10 31.7 10 24C10 16.3 16.3 10 24 10C28.4 10 32.3 12 34.8 15.3', w: 3.8, cx: 24, cy: 24, k: spin },
+    { role: 'main', overlap: true, type: 'line', pts: [[36, 7], [35.5, 15.8], [26.8, 15.6]], w: 3.8, cx: 24, cy: 24, k: spin },
+  ],
+  // An eye with an iris and a pupil: it blinks, then glances left and right
+  eye: [
+    { role: 'main', type: 'poly', pts: insetSampled(samplePath(EYE, 8)[0], 1.2), round: 1.2, pivot: [24, 24], k: blink },
+    { role: 'main', type: 'curve', d: 'M7 24.5C14 30.5 34 30.5 41 24.5', w: 2.6, k: lidShow },
+    { role: 'accent', hole: true, type: 'path', d: circleD(24, 24, 8.4) + circleD(24, 24, 6.4), fillRule: 'evenodd', outline: [{ type: 'circle', cx: 24, cy: 24, r: 8.4 }], pivot: [24, 24], k: look },
+  ],
+  // Rays wind back and turn an eighth while the sun swells
+  sun: [
+    { role: 'main', type: 'group', parts: Array.from({ length: 8 }, (_, i) => ({ type: 'line' as const, pts: [at(24, 24, 15, i * 45), at(24, 24, 19.5, i * 45)], w: 3.4 })), cx: 24, cy: 24, k: [[0, {}, 'in'], [6, { r: -10, s: 0.9 }, 'out'], [30, { r: 50, s: 1.06 }, 'inOut'], [40, { r: 45 }]] },
+    { role: 'main', type: 'circle', cx: 24, cy: 24, r: 8.5, k: [[0, {}, 'in'], [6, { s: 0.85 }, 'out'], [18, { s: 1.12 }, 'inOut'], [30, {}]] },
+  ],
+  // A flicker, then the strike: a stretch down and a jolt
+  bolt: [
+    { role: 'main', type: 'poly', pts: [[27, 5], [9, 27.5], [21.5, 27.5], [18.5, 43], [37, 19.5], [24.5, 19.5]], round: 1.8, k: [[0, {}, 'linear'], [3, { o: 0.2 }, 'linear'], [5, {}, 'linear'], [8, { o: 0.3 }, 'linear'], [10, {}, 'in'], [14, { s: [0.92, 1.08], dy: -1 }, 'out'], [22, { s: [1.06, 0.96], dy: 0.5 }, 'inOut'], [30, {}]] },
+  ],
+  // The box crouches, the lid pops off with a wobble and drops back on
+  gift: [
+    { role: 'main', type: 'rect', x: 8.5, y: 24.5, w: 31, h: 17.5, r: 4, pivot: [24, 42], k: giftBox },
+    { role: 'accent', type: 'line', pts: [[24, 27.5], [24, 39]], w: 2.6, pivot: [24, 42], k: giftBox },
+    { role: 'main', type: 'group', parts: [
+      { type: 'curve', d: 'M24 14.5C21.5 9 15 8 14.8 11.6C14.6 14.2 19.5 14.5 24 14.5Z', w: 3 },
+      { type: 'curve', d: 'M24 14.5C26.5 9 33 8 33.2 11.6C33.4 14.2 28.5 14.5 24 14.5Z', w: 3 },
+      { type: 'rect', x: 6, y: 14.5, w: 36, h: 8, r: 3 },
+    ], pivot: [24, 22], k: giftLid },
+  ],
+  // The front opens, a page peeks up, and the folder closes with a little bounce
+  folder: [
+    { role: 'main', type: 'poly', pts: [[8, 11], [18.2, 11], [22.4, 15.5], [40, 15.5], [40, 38], [8, 38]], round: 2 },
+    { role: 'main', extra: true, type: 'rect', x: 13, y: 4, w: 22, h: 19, r: 3, k: [[0, {}, 'out'], [12, { dy: -3.5 }], [34, { dy: -3.5 }, 'in'], [42, {}]] },
+    { role: 'accent', extra: true, type: 'line', pts: [[19, 10.5], [29, 10.5]], w: 2.6, k: [[0, {}, 'out'], [12, { dy: -3.5 }], [34, { dy: -3.5 }, 'in'], [42, {}]] },
+    { role: 'tint', overlap: true, type: 'rect', x: 6, y: 19, w: 36, h: 21, r: 3.6, pivot: [24, 40], k: flapOpen },
+  ],
+  // The cart rocks back and rolls forward
+  cart: [
+    { role: 'main', type: 'group', parts: [
+      { type: 'line', pts: [[4, 8], [9, 8], [11.4, 19]], w: 3.4 },
+      { type: 'poly', pts: [[10.2, 14], [40.5, 14], [36.5, 30.5], [13.5, 30.5]], round: 1.4 },
+    ], pivot: [24, 39], k: cartRoll },
+    { role: 'main', solid: true, type: 'group', parts: [
+      { type: 'circle', cx: 16, cy: 38.5, r: 3.2 },
+      { type: 'circle', cx: 34, cy: 38.5, r: 3.2 },
+    ], pivot: [24, 39], k: cartRoll },
+  ],
+} satisfies Record<string, Item[]>;
+
+/**
+ * Icons whose extra says something get a second icon that carries it: the clock and the clock with its ring of passing
+ * time. Every other icon is the plain object; extras that didn't add meaning were left out.
+ */
+export const TWINS = {
+  document: 'documents', clock: 'clock-dashed', coin: 'coins',
+  bell: 'bell-ring', heart: 'heart-burst', star: 'star-sparkle', chat: 'chats', send: 'send-trail', check: 'check-dashed',
+  location: 'location-drop', 'credit-card': 'credit-cards', folder: 'folder-file',
+} as const;
+type Drawn = keyof typeof DRAWN;
+type Twin = (typeof TWINS)[keyof typeof TWINS];
+export type IconName = Drawn | Twin;
+
+const isExtra = (i: Item) => i.role === 'ghost' || !!i.extra;
+export const GLYPHS = Object.fromEntries(
+  (Object.entries(DRAWN) as [Drawn, Item[]][]).flatMap(([n, items]) => {
+    const twin = (TWINS as Partial<Record<Drawn, Twin>>)[n];
+    const plain: [IconName, Item[]] = [n, items.filter((i) => !isExtra(i))];
+    return twin ? [plain, [twin, items] as [IconName, Item[]]] : [plain];
+  }),
+) as Record<IconName, Item[]>;
+
+for (const [n, t] of Object.entries(TWINS)) COLORS[t] = COLORS[n];

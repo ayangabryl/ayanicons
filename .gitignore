@@ -1,0 +1,10 @@
+node_modules
+dist
+site/dist
+scripts/out
+.seenry/review
+*.tgz
+.env*
+web/.seenry/review
+.wrangler
+__pycache__

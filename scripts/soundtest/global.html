@@ -1,0 +1,9 @@
+<!doctype html><html><head><script src="/probe.js"></script><script type="importmap">{ "imports": { "ayanicons/element": "/dist/element.js", "ayanicons/sound": "/dist/sound.js" } }</script></head><body style="font-size:40px">
+<button id="on">Sound</button>
+<button id="t"><ayan-icon name="trash" trigger="click"></ayan-icon> Trash</button>
+<button id="b"><ayan-icon name="bell"></ayan-icon> Bell</button>
+<button id="h"><ayan-icon name="heart" sound="off"></ayan-icon> Heart</button>
+<span data-ay-sound="off"><button id="c"><ayan-icon name="coin"></ayan-icon> Coin</button></span>
+<p id="rest">rest</p>
+<script type="module">import 'ayanicons/element'; import { enableSound, disableSound } from 'ayanicons/sound';
+document.getElementById('on').onclick = () => enableSound({ base: '/dist/sound/' }); window.off = disableSound;</script></body></html>

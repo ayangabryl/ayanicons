@@ -1,0 +1,32 @@
+---
+// One icon, opened: it loops large, shows itself in all four styles, and hands over copy-ready code.
+import Ic from './Ic.astro';
+import Copy from './Copy.astro';
+import { variants, styleLabel } from '../lib/content';
+
+const tabs: [string, string][] = [['html', 'Tag'], ['react', 'React'], ['astro', 'Astro'], ['svg', 'SVG']];
+---
+<dialog class="sheet" data-sheet aria-labelledby="sheet-h">
+  <div class="sheet-in">
+    <header>
+      <h2 id="sheet-h" data-sheet-name>coin</h2>
+      <button type="button" class="x" data-close aria-label="Close"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></button>
+    </header>
+    <button type="button" class="big" data-big aria-label="Play again"></button>
+    <div class="styles" role="group" aria-label="Style" data-sheet-styles>
+      {variants.map((v) => <button type="button" value={v} aria-pressed="false"><span class="ic" aria-hidden="true"></span>{styleLabel(v)}</button>)}
+    </div>
+    <div data-tabs>
+      <div class="ctabs" role="tablist" aria-label="Code">
+        {tabs.map(([k, l], i) => <button type="button" role="tab" id={`ct-${k}`} aria-controls={`cp-${k}`} aria-selected={String(i === 0)} tabindex={i === 0 ? 0 : -1}>{l}</button>)}
+      </div>
+      {tabs.map(([k], i) => (
+        <div class="code" role="tabpanel" id={`cp-${k}`} aria-labelledby={`ct-${k}`} data-pane={k} hidden={i > 0}>
+          <pre tabindex="0"><code id={`snip-${k}`} data-snippet={k}></code></pre>
+          <Copy id={`snip-${k}`} from={`#snip-${k}`} />
+        </div>
+      ))}
+    </div>
+    <a class="dl" data-download href="#" download><Ic name="download" id="dl" />Download animated SVG</a>
+  </div>
+</dialog>

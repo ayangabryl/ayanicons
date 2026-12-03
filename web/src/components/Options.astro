@@ -1,0 +1,90 @@
+---
+// Every option as a control you can try: the icon on the left is drawn from them, and so is the line of code.
+import Copy from './Copy.astro';
+import Ic from './Ic.astro';
+import { variants, styleLabel, swatches, allTriggers, weight, badges } from '../lib/content';
+const picks = ['bell', 'heart', 'send', 'calendar', 'coins', 'camera'] as const;
+---
+<section class="sec wrap" id="options" aria-labelledby="opt-h">
+  <h2 id="opt-h">Options</h2>
+  <div class="play" data-playground>
+    <div class="stage">
+      <div class="stage-ic" data-stage></div>
+      <div class="code">
+        <pre tabindex="0"><code id="play-code" data-code></code></pre>
+        <Copy id="play" from="#play-code" />
+      </div>
+    </div>
+    <dl class="knobs">
+      <div class="knob">
+        <dt><code>name</code></dt>
+        <dd class="group" role="group" aria-label="name" data-knob="name">
+          {picks.map((n, i) => <button type="button" class="opt pick" value={n} aria-pressed={String(i === 0)} aria-label={n} title={n}><Ic name={n} id={`pk-${n}`} animate="none" /></button>)}
+        </dd>
+      </div>
+      <div class="knob">
+        <dt><code>variant</code></dt>
+        <dd class="group" role="group" aria-label="variant" data-knob="variant">
+          {variants.map((v, i) => <button type="button" class="opt" value={v} aria-pressed={String(i === 0)}>{styleLabel(v)}</button>)}
+        </dd>
+      </div>
+      <div class="knob">
+        <dt><code>trigger</code></dt>
+        <dd class="group" role="group" aria-label="trigger" data-knob="trigger">
+          {allTriggers.map((t, i) => <button type="button" class="opt" value={t} aria-pressed={String(i === 0)}>{t}</button>)}
+        </dd>
+      </div>
+      <div class="knob">
+        <dt><code>sound</code></dt>
+        <dd class="group" role="group" aria-label="sound" data-knob="sound">
+          <button type="button" class="opt" value="" aria-pressed="true" title="Follows the page: heard once enableSound() is on">default</button>
+          <button type="button" class="opt" value="on" aria-pressed="false" title="This icon is heard">on</button>
+          <button type="button" class="opt" value="off" aria-pressed="false" title="This icon stays silent">off</button>
+        </dd>
+      </div>
+      <div class="knob">
+        <dt><code>color</code></dt>
+        <dd class="group" role="group" aria-label="color" data-knob="color">
+          <button type="button" class="sw" value="" aria-pressed="true" aria-label="Default" title="Default"><span class="dot"></span></button>
+          <button type="button" class="sw" value="own" aria-pressed="false" aria-label="own: each icon's own colour, with solid" title="own: each icon's own colour, with solid"><span class="dot own"></span></button>
+          {swatches.map(([c, n]) => <button type="button" class="sw" value={c} aria-pressed="false" aria-label={n} title={n}><span class="dot" style={`--c:${c}`}></span></button>)}
+        </dd>
+      </div>
+      <div class="knob">
+        <dt><code>badge</code></dt>
+        <dd class="group" role="group" aria-label="badge" data-knob="badge">
+          <button type="button" class="opt" value="" aria-pressed="true">none</button>
+          {badges.map((b) => <button type="button" class="opt" value={b} aria-pressed="false">{b}</button>)}
+          <input class="field" style="width:6.5rem" type="text" data-knob="badge" maxlength="4" placeholder="3, 99+, A" aria-label="Your own badge text" autocomplete="off" spellcheck="false">
+        </dd>
+      </div>
+      <div class="knob" data-needs="badge">
+        <dt><code>badge-color</code></dt>
+        <dd class="group" role="group" aria-label="badge-color" data-knob="badgeColor">
+          <button type="button" class="sw" value="" aria-pressed="true" aria-label="The icon's colour" title="The icon's colour"><span class="dot"></span></button>
+          <button type="button" class="sw" value="own" aria-pressed="false" aria-label="own" title="own"><span class="dot own"></span></button>
+          {swatches.map(([c, n]) => <button type="button" class="sw" value={c} aria-pressed="false" aria-label={n} title={n}><span class="dot" style={`--c:${c}`}></span></button>)}
+        </dd>
+      </div>
+      <div class="knob" data-for="duotone">
+        <dt><code>secondary</code></dt>
+        <dd class="group" role="group" aria-label="secondary" data-knob="secondary">
+          <button type="button" class="sw" value="" aria-pressed="true" aria-label="Default" title="Default"><span class="dot own"></span></button>
+          {swatches.map(([c, n]) => <button type="button" class="sw" value={c} aria-pressed="false" aria-label={n} title={n}><span class="dot" style={`--c:${c}`}></span></button>)}
+        </dd>
+      </div>
+      <div class="knob" data-for="outline">
+        <dt><code>stroke-width</code></dt>
+        <dd><label class="range"><input type="range" min="2" max="4.6" step="0.2" value={weight} data-knob="stroke" aria-label="stroke-width"><output data-out="stroke">{weight}</output></label></dd>
+      </div>
+      <div class="knob">
+        <dt><code>size</code></dt>
+        <dd><label class="range"><input type="range" min="16" max="96" step="4" value="64" data-knob="size" aria-label="size"><output data-out="size">64</output></label></dd>
+      </div>
+      <div class="knob">
+        <dt><code>label</code></dt>
+        <dd><input class="field" type="text" data-knob="label" placeholder="Notifications" aria-label="label" autocomplete="off" spellcheck="false"></dd>
+      </div>
+    </dl>
+  </div>
+</section>

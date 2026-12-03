@@ -1,0 +1,14 @@
+{
+  "name": "ayanicons-angular-build",
+  "private": true,
+  "description": "Builds ayanicons/angular with Angular's own compiler in library mode. Not published: its output goes to ../dist/angular.",
+  "type": "module",
+  "scripts": { "build": "ngc -p tsconfig.json" },
+  "devDependencies": {
+    "@angular/compiler": "^19.2.0",
+    "@angular/compiler-cli": "^19.2.0",
+    "@angular/core": "^19.2.0",
+    "rxjs": "^7.8.0",
+    "typescript": "~5.8.0"
+  }
+}

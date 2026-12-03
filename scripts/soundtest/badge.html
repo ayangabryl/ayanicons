@@ -1,0 +1,12 @@
+<!doctype html><html><head><script>
+// each start: how far ahead on the audio clock it was booked, and how long the clip is
+window.starts = [];
+const st = AudioBufferSourceNode.prototype.start;
+AudioBufferSourceNode.prototype.start = function (w, off) { window.starts.push({ ahead: Number(Math.max(0, (w || 0) - this.context.currentTime).toFixed(2)), len: Number(this.buffer.duration.toFixed(2)) }); return st.call(this, w, off); };
+</script><script type="importmap">{ "imports": { "ayanicons/element": "/dist/element.js", "ayanicons/sound": "/dist/sound.js" } }</script></head><body style="font-size:40px">
+<button id="n"><ayan-icon name="bell" trigger="click" badge="3" sound></ayan-icon> Count</button>
+<button id="p"><ayan-icon name="user" trigger="click" badge="plus" sound></ayan-icon> Plus</button>
+<button id="q"><ayan-icon name="mail" trigger="click" badge="dot"></ayan-icon> Silent</button>
+<button id="o"><ayan-icon name="coin" trigger="click" sound></ayan-icon> No badge</button>
+<p id="rest">rest</p>
+<script type="module">import 'ayanicons/element';</script></body></html>

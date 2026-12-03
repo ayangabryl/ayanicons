@@ -1,0 +1,9 @@
+// The landing page on Cloudflare: the built site served as static assets, on icons.ayangabryl.com (and icon.ayangabryl.com).
+// Build first (`npm run build`), then `npx wrangler deploy` with a token that can edit Workers and the zone.
+{
+  "name": "ayanicons-web",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "./dist" },
+  "routes": [{ "pattern": "icons.ayangabryl.com", "custom_domain": true }, { "pattern": "icon.ayangabryl.com", "custom_domain": true }],
+  "workers_dev": false
+}

@@ -1,0 +1,16 @@
+import { chromium } from 'playwright';
+const base = process.argv[2];
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: 2 });
+const errs: string[] = []; p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => m.type() === 'error' && errs.push(m.text()));
+await p.goto(base, { waitUntil: 'networkidle' }); await p.waitForTimeout(800);
+const styles = await p.$$eval('[data-variants] button', (bs) => bs.map((b) => b.textContent?.trim()));
+await p.click('[data-variants] button[value="solid"]'); await p.waitForTimeout(300);
+const ownVisible = await p.isVisible('[data-swatch="own"]');
+await p.click('[data-swatch="own"]'); await p.waitForTimeout(500);
+const ownWhite = await p.evaluate(() => document.querySelector('.cell[data-name="coin"] svg')!.outerHTML.includes('#ffffff'));
+await p.locator('[data-variants]').scrollIntoViewIfNeeded(); await p.screenshot({ path: 'scripts/out/web-solid-own.png' });
+await p.click('[data-variants] button[value="glass"]'); await p.waitForTimeout(500);
+const ownHidden = !(await p.isVisible('[data-swatch="own"]'));
+await p.screenshot({ path: 'scripts/out/web-glass.png' });
+console.log({ styles, ownVisible, ownWhite, ownHidden, errs: errs.join(' | ') || 'none' });
+await b.close();

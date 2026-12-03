@@ -1,0 +1,165 @@
+{
+  "name": "ayanicons",
+  "version": "0.1.7",
+  "description": "Animated icons in four styles (outline, solid, duotone, glass). Every icon moves, every icon takes any colour, and motion is optional. SVG for the web, Lottie for iOS, Android, Flutter and React Native.",
+  "homepage": "https://icons.ayangabryl.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ayangabryl/ayanicons.git"
+  },
+  "bugs": "https://github.com/ayangabryl/ayanicons/issues",
+  "type": "module",
+  "license": "MIT",
+  "author": "ayangabryl",
+  "keywords": [
+    "icons",
+    "animated icons",
+    "icon sounds",
+    "svg",
+    "lottie",
+    "react",
+    "web component",
+    "astro",
+    "vue",
+    "svelte",
+    "angular",
+    "duotone",
+    "outline"
+  ],
+  "sideEffects": [
+    "./dist/element.js",
+    "./dist/element.cjs",
+    "./dist/sound*.js",
+    "./dist/sound*.cjs"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./element": {
+      "import": {
+        "types": "./dist/element.d.ts",
+        "default": "./dist/element.js"
+      },
+      "require": {
+        "types": "./dist/element.d.cts",
+        "default": "./dist/element.cjs"
+      }
+    },
+    "./react": {
+      "import": {
+        "types": "./dist/react.d.ts",
+        "default": "./dist/react.js"
+      },
+      "require": {
+        "types": "./dist/react.d.cts",
+        "default": "./dist/react.cjs"
+      }
+    },
+    "./vue": {
+      "import": {
+        "types": "./dist/vue.d.ts",
+        "default": "./dist/vue.js"
+      },
+      "require": {
+        "types": "./dist/vue.d.cts",
+        "default": "./dist/vue.cjs"
+      }
+    },
+    "./svelte": {
+      "types": "./svelte/index.d.ts",
+      "svelte": "./svelte/index.js",
+      "default": "./svelte/index.js"
+    },
+    "./angular": {
+      "types": "./dist/angular/index.d.ts",
+      "default": "./dist/angular/index.js"
+    },
+    "./lottie": {
+      "import": {
+        "types": "./dist/lottie.d.ts",
+        "default": "./dist/lottie.js"
+      },
+      "require": {
+        "types": "./dist/lottie.d.cts",
+        "default": "./dist/lottie.cjs"
+      }
+    },
+    "./sound": {
+      "import": {
+        "types": "./dist/sound.d.ts",
+        "default": "./dist/sound.js"
+      },
+      "require": {
+        "types": "./dist/sound.d.cts",
+        "default": "./dist/sound.cjs"
+      }
+    },
+    "./sound/*": "./dist/sound/*",
+    "./astro": "./astro/Icon.astro",
+    "./svg/*": "./dist/svg/*",
+    "./svg-animated/*": "./dist/svg-animated/*",
+    "./lottie/*": "./dist/lottie/*",
+    "./icons.json": "./dist/icons.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "astro",
+    "svelte",
+    "skills",
+    "README.md",
+    "LICENSE"
+  ],
+  "peerDependencies": {
+    "react": ">=17",
+    "vue": ">=3.5",
+    "svelte": ">=5.20",
+    "@angular/core": ">=19"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    },
+    "vue": {
+      "optional": true
+    },
+    "svelte": {
+      "optional": true
+    },
+    "@angular/core": {
+      "optional": true
+    }
+  },
+  "scripts": {
+    "build": "tsup && tsx scripts/assets.ts && npm run build:angular",
+    "test": "tsx --test tests/*.test.ts",
+    "sheet": "tsx scripts/sheet.ts",
+    "site": "tsx site/build.ts",
+    "prepublishOnly": "npm run build && npm test",
+    "build:angular": "cd angular && npx ngc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "esbuild": "^0.28.2",
+    "lottie-web": "^5.13.0",
+    "playwright": "^1.65.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsup": "^8.5.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "vue": "^3.5.47"
+  }
+}

@@ -1,0 +1,21 @@
+/* Ayan Icons gallery: a warm neutral interface so the icons carry the colour. */
+:root {
+  --paper: #fbfaf8; --paper-2: #f3f1ee; --line: #e7e3de; --ink: #1d1a17; --ink-2: #5f5852; --ink-3: #6f6862;
+  --pill: #1d1a17; --on-pill: #ffffff; --focus: #2160ff;
+  --serif: 'Newsreader', Georgia, serif; --sans: 'Inter', -apple-system, system-ui, sans-serif;
+  --r-md: 12px; --r-lg: 20px; --r-full: 999px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px; --s-6: 32px; --s-8: 48px; --s-10: 72px; --s-12: 112px;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #151311; --paper-2: #201d1a; --line: #2f2b27; --ink: #f3f0ed; --ink-2: #b9b1a9; --ink-3: #a39b93;
+    --pill: #f3f0ed; --on-pill: #151311; --focus: #7aa2ff; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #151311; --paper-2: #201d1a; --line: #2f2b27; --ink: #f3f0ed; --ink-2: #b9b1a9; --ink-3: #a39b93;
+  --pill: #f3f0ed; --on-pill: #151311; --focus: #7aa2ff; color-scheme: dark;
+}
+

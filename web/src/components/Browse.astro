@@ -1,0 +1,47 @@
+---
+// Every icon. Style, colour and motion re-draw the grid in the browser with the same renderSVG; hover plays one.
+import { renderSVG } from '@ayanicons/index';
+import Ic from './Ic.astro';
+import { all, count, variants, styleLabel, swatches, triggers } from '../lib/content';
+---
+<section class="browse wrap" id="icons" aria-labelledby="icons-h" data-seenry-product>
+  <h2 id="icons-h" class="sr-only">Icons</h2>
+  <div class="bar" data-bar>
+    <div class="row">
+      <div class="group" role="group" aria-label="Style" data-variants>
+        {variants.map((v, i) => <button type="button" class="opt" value={v} aria-pressed={String(i === 0)}>{styleLabel(v)}</button>)}
+      </div>
+      <label class="search">
+        <Ic name="search" id="q" animate="none" />
+        <input type="search" data-search placeholder={`Search ${count} icons`} aria-label="Search icons" autocomplete="off" spellcheck="false" aria-keyshortcuts="/">
+        <kbd aria-hidden="true">/</kbd>
+      </label>
+    </div>
+    <div class="row">
+      <div class="group" role="group" aria-labelledby="lbl-colour">
+        <span class="lbl" id="lbl-colour">Colour</span>
+        <button type="button" class="sw" data-swatch="" aria-pressed="true"><span class="dot" data-own-dot></span><span data-own>Text colour</span></button>
+        <button type="button" class="sw" data-swatch="own" aria-pressed="false" hidden><span class="dot own"></span><span>Own colours</span></button>
+        {swatches.map(([c, n]) => <button type="button" class="sw" data-swatch={c} aria-pressed="false" aria-label={n} title={n}><span class="dot" style={`--c:${c}`}></span></button>)}
+        <label class="any" title="Any colour"><span class="dot"></span><input type="color" data-picker value="#2160ff" aria-label="Any colour"></label>
+      </div>
+      <div class="group">
+        <div class="group" role="group" aria-labelledby="lbl-motion" data-triggers>
+        <span class="lbl" id="lbl-motion">Motion</span>
+        {triggers.map(([t, l], i) => <button type="button" class="opt" value={t} aria-pressed={String(i === 0)}>{l}</button>)}
+        </div>
+        <button type="button" class="opt sound" data-sound aria-pressed="false" title="Every icon has a sound that plays with its motion.">Sound</button>
+      </div>
+    </div>
+  </div>
+  <p class="sr-only" aria-live="polite"><span data-count>{count}</span> <span data-noun>icons</span></p>
+  <ul class="grid" data-grid>
+    {all.map((n) => (
+      <li><button type="button" class="cell" data-name={n}><span class="ic" aria-hidden="true" set:html={renderSVG(n, { animate: 'ready', id: `g-${n}` })} /><span class="nm">{n}</span></button></li>
+    ))}
+  </ul>
+  <div class="empty" data-empty hidden>
+    <p>No icon called “<span data-query></span>” yet.</p>
+    <button type="button" class="link" data-clear>Clear the search</button>
+  </div>
+</section>

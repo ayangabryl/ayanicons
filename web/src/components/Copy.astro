@@ -1,0 +1,11 @@
+---
+// A copy button: copies the text of the element `from` points at (or `text`), then a check draws itself in.
+import Ic from './Ic.astro';
+
+interface Props { id: string; from?: string; text?: string; class?: string; label?: string }
+const { id, from, text, class: cls = 'copy', label = 'Copy' } = Astro.props;
+---
+<button type="button" class={cls} data-copy={text} data-copy-from={from}>
+  <Ic name="check" id={`ok-${id}`} class="ok" />
+  <span data-label>{label}</span>
+</button>

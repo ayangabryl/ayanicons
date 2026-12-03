@@ -1,0 +1,26 @@
+---
+// A sentence with the icons inside it, each in its own colour. One plays at a time; press one and it plays again.
+import Ic from './Ic.astro';
+import { words, count, agentPrompt } from '../lib/content';
+const last = words.length - 1;
+---
+<section class="hero wrap" data-hero aria-labelledby="hero-h">
+  <h1 id="hero-h">
+    Icons that{' '}
+    {words.map(([word, icon], i) => (
+      <>{i === last && 'and '}<button type="button" class="word" data-name={icon}><Ic name={icon} id={`w-${icon}`} variant="color" />{word}</button>{i === last ? '.' : i === last - 1 ? ' ' : ', '}</>
+    ))}
+  </h1>
+  <div class="hero-foot">
+    <p class="lede">{count} animated icons in four styles.</p>
+    <div class="cta">
+      <button type="button" class="install" data-copy="npm i ayanicons" aria-label="Copy the install command: npm i ayanicons">
+        <code>npm i ayanicons</code>
+        <span class="chip"><Ic name="check" id="ok-install" class="ok" /><span data-label>Copy</span></span>
+      </button>
+      <button type="button" class="setup" data-copy={agentPrompt} title="Copies a prompt that sets ayanicons up in your project. Paste it into your coding agent.">
+        <Ic name="check" id="ok-setup" class="ok" /><span data-label>Copy agent setup</span>
+      </button>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,8 @@
+---
+// One icon from the library, drawn at build time. Its motion rides inside the SVG; app.ts plays it.
+import { renderSVG, type IconName, type IconVariant, type AnimateMode } from '@ayanicons/index';
+
+interface Props { name: IconName; id: string; variant?: IconVariant; color?: string; animate?: AnimateMode; class?: string; play?: 'hover' | 'view' }
+const { name, id, variant = 'outline', color, animate = 'ready', class: cls = '', play } = Astro.props;
+---
+<span class:list={['ic', cls]} data-play={play} aria-hidden="true" set:html={renderSVG(name, { variant, color, animate, id })} />

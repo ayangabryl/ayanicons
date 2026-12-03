@@ -1,0 +1,7 @@
+{
+  "compilerOptions": {
+    "target": "es2020", "module": "esnext", "moduleResolution": "bundler", "strict": true, "jsx": "react-jsx",
+    "lib": ["es2022", "dom", "dom.iterable"], "skipLibCheck": true, "declaration": true, "noEmit": true, "types": ["node"]
+  },
+  "include": ["src", "scripts", "tests"]
+}

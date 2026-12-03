@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Ic from '../components/Ic.astro';
+import Hero from '../components/Hero.astro';
+import Browse from '../components/Browse.astro';
+import Frameworks from '../components/Frameworks.astro';
+import Options from '../components/Options.astro';
+import Sheet from '../components/Sheet.astro';
+import { count } from '../lib/content';
+---
+<Base title="ayanicons · Animated icons in four styles" description={`${count} animated icons in four styles: outline, solid, duotone and glass. Any colour, motion you can switch off. SVG for the web, Lottie for iOS, Android and Flutter.`}>
+  <header class="top wrap">
+    <a class="brand" href="/" aria-label="ayanicons, home"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><rect class="tile" width="48" height="48" rx="12"/><g class="a" fill="none" stroke-width="5.4" stroke-linecap="round"><circle class="bowl" cx="21.6" cy="24" r="8.7"/><path class="stem" d="M33.2 15.4V32.6"/></g></svg>ayanicons</a>
+    <nav aria-label="Sections"><a href="#icons">Icons</a><a href="#frameworks">Use</a><a href="#options">Options</a></nav>
+  </header>
+  <main>
+    <Hero />
+    <Browse />
+    <Frameworks />
+    <Options />
+  </main>
+  <footer class="foot wrap">
+    <span>MIT licence · <a class="link" href="/llms.txt">llms.txt</a></span>
+    <a class="credit" href="https://ayangabryl.com"><Ic name="pen-nib" id="credit" variant="color" play="view" />Designed by ayangabryl</a>
+  </footer>
+  <Sheet />
+  <p class="sr-only" aria-live="polite" data-announce></p>
+  <script>
+    import { init } from '../scripts/app';
+    init();
+  </script>
+</Base>

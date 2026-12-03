@@ -1,0 +1,34 @@
+---
+// One row of tabs chooses the code; beside it, the two icons that code draws, live.
+import Copy from './Copy.astro';
+import Ic from './Ic.astro';
+import { frameworks } from '../lib/content';
+
+// Light syntax colour: comments step back, strings take the page's one accent.
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const paint = (code: string) => code.split(/(\/\/[^\n]*|"[^"\n]*"|'[^'\n]*')/).map((t, i) => (i % 2 ? `<span class="${t.startsWith('//') ? 'c' : 's'}">${esc(t)}</span>` : esc(t))).join('');
+---
+<section class="sec wrap" id="frameworks" aria-labelledby="fw-h">
+  <h2 id="fw-h">In your framework</h2>
+  <div class="fw" data-tabs>
+    <div class="group" role="tablist" aria-label="Framework">
+      {frameworks.map((f, i) => (
+        <button type="button" class="opt" role="tab" id={`ft-${f.key}`} aria-controls={`fp-${f.key}`} aria-selected={String(i === 0)} tabindex={i === 0 ? 0 : -1}>{f.name}</button>
+      ))}
+    </div>
+    <div class="fw-panel">
+      <div class="fw-code">
+        {frameworks.map((f, i) => (
+          <div class="code" role="tabpanel" id={`fp-${f.key}`} aria-labelledby={`ft-${f.key}`} hidden={i > 0}>
+            <pre tabindex="0"><code id={`fc-${f.key}`} set:html={paint(f.code)} /></pre>
+            <Copy id={`fc-${f.key}`} from={`#fc-${f.key}`} />
+          </div>
+        ))}
+      </div>
+      <div class="fw-out" role="group" aria-label="What that code draws">
+        <button type="button" class="demo"><Ic name="send" id="demo-send" variant="duotone" play="hover" /> Send</button>
+        <span class="demo-bell" role="img" aria-label="Notifications"><Ic name="bell" id="demo-bell" animate="loop" color="#ff8a00" /></span>
+      </div>
+    </div>
+  </div>
+</section>
