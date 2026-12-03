@@ -24,8 +24,8 @@ button { -webkit-user-select: none; user-select: none; }
 .top { display: flex; align-items: center; justify-content: space-between; gap: var(--s-4); height: 72px; }
 .brand { display: inline-flex; align-items: center; gap: var(--s-2); padding: var(--s-1) var(--s-2) var(--s-1) var(--s-1); margin-left: calc(-1 * var(--s-1)); border-radius: var(--r-sm); }
 .brand .mark { width: 28px; height: 28px; flex: none; }
-.brand .mark .tile { fill: var(--ink); }
-.brand .mark .a { stroke: var(--paper); }
+.brand .mark .tile { fill: #2160ff; }
+.brand .mark .a { stroke: #fff; }
 .brand .mark .bowl { transform-box: fill-box; transform-origin: center; }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .brand:hover .mark .bowl { animation: mark-bowl 520ms var(--ease) both; }

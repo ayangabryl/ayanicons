@@ -30,7 +30,7 @@ for (const [mode, ink, soft] of [['light', '#16181d', '#6b7280'], ['dark', '#f2f
   ];
   writeFileSync(`assets/badges-${mode}.svg`, file(badged.length * STEP, ROW, badged.map(([name, o], c) => put(name, c * STEP + (STEP - SIZE) / 2, (ROW - SIZE) / 2, SIZE, o)).join('')));
 
-  const [tile, a] = mode === 'light' ? ['#16181d', '#fff'] : ['#f4f3f1', '#16181d'];
+  const [tile, a] = ['#2160ff', '#fff'];
   writeFileSync(`assets/mark-${mode}.svg`, file(48, 48, `<rect width="48" height="48" rx="12" fill="${tile}"/><g fill="none" stroke="${a}" stroke-width="5.4" stroke-linecap="round"><circle cx="21.6" cy="24" r="8.7"/><path d="M33.2 15.4V32.6"/></g>`).replace('width="48" height="48" fill="none"', 'width="72" height="72" fill="none"'));
 }
 console.log('written: assets/styles, badges and mark, light and dark');
