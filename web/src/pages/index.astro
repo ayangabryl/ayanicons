@@ -8,7 +8,7 @@ import Options from '../components/Options.astro';
 import Sheet from '../components/Sheet.astro';
 import { count } from '../lib/content';
 ---
-<Base title="ayanicons · Animated icons in four styles" description={`${count} animated icons in four styles: outline, solid, duotone and glass. Any colour, motion you can switch off. SVG for the web, Lottie for iOS, Android and Flutter.`}>
+<Base count={count} title={`ayanicons · ${count} animated icons with sound, in four styles`} description={`${count} free animated icons in outline, solid, duotone and glass, each with its own motion and sound. For React, Vue, Svelte, Angular, Astro, HTML and Lottie.`}>
   <header class="top wrap">
     <a class="brand" href="/" aria-label="ayanicons, home"><svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><rect class="tile" width="48" height="48" rx="12"/><g class="a" fill="none" stroke-width="5.4" stroke-linecap="round"><circle class="bowl" cx="21.6" cy="24" r="8.7"/><path class="stem" d="M33.2 15.4V32.6"/></g></svg>ayanicons</a>
     <nav aria-label="Sections"><a href="#icons">Icons</a><a href="#frameworks">Use</a><a href="#options">Options</a></nav>

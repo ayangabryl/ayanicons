@@ -19,6 +19,8 @@ python3 scripts/soundlock.py --check
 python3 scripts/soundcheck.py
 npx tsx scripts/lint.ts $N
 python3 scripts/batch/readme.py
+# the share image carries the count
+npx tsx scripts/og.ts >/dev/null
 npm test 2>&1 | grep -E "^ℹ (pass|fail)|^not ok" | tee /dev/stderr | grep -q "^ℹ fail 0"
 npx tsx scripts/parity.ts $N outline,glass | tail -1 | tee /dev/stderr | grep -q "no errors"
 npm run build 2>&1 | grep -iE "error|files" | tee /dev/stderr | grep -qv -i "error"

@@ -3,9 +3,29 @@ import '@fontsource-variable/inter/opsz.css';
 import '../tokens.css';
 import '../styles/site.css';
 
-interface Props { title: string; description: string }
-const { title, description } = Astro.props;
+interface Props { title: string; description: string; count: number }
+const { title, description, count } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
+const image = new URL('/og.png', Astro.site);
+const imageAlt = 'ayanicons: Icons that send, like, ring and pay. Animated icons in four styles, each with its own sound.';
+// what the page is, for search engines: a free, open-source library for developers
+const data = {
+  '@context': 'https://schema.org',
+  '@type': 'SoftwareApplication',
+  name: 'ayanicons',
+  alternateName: 'Ayan Icons',
+  description,
+  url: Astro.site,
+  image,
+  applicationCategory: 'DeveloperApplication',
+  operatingSystem: 'Any',
+  offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+  license: 'https://opensource.org/licenses/MIT',
+  codeRepository: 'https://github.com/ayangabryl/ayanicons',
+  downloadUrl: 'https://www.npmjs.com/package/ayanicons',
+  author: { '@type': 'Person', name: 'ayangabryl', url: 'https://ayangabryl.com' },
+  featureList: [`${count} animated icons`, 'Four styles: outline, solid, duotone and glass', 'A sound for every icon', 'React, Vue, Svelte, Angular, Astro and plain HTML', 'Lottie for iOS, Android, Flutter and React Native'],
+};
 ---
 <!doctype html>
 <html lang="en">
@@ -16,10 +36,27 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
   <meta name="description" content={description}>
   <link rel="canonical" href={canonical}>
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/site.webmanifest">
+  <link rel="alternate" type="text/plain" href="/llms.txt" title="ayanicons for coding agents">
+  <meta property="og:site_name" content="ayanicons">
   <meta property="og:title" content={title}>
   <meta property="og:description" content={description}>
   <meta property="og:type" content="website">
   <meta property="og:url" content={canonical}>
+  <meta property="og:locale" content="en">
+  <meta property="og:image" content={image}>
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content={imageAlt}>
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content={title}>
+  <meta name="twitter:description" content={description}>
+  <meta name="twitter:image" content={image}>
+  <meta name="twitter:image:alt" content={imageAlt}>
+  <script type="application/ld+json" set:html={JSON.stringify(data)} />
   <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#121110" media="(prefers-color-scheme: dark)">
 </head>
