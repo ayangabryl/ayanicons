@@ -1,6 +1,6 @@
 {
   "name": "ayanicons",
-  "version": "0.1.8",
+  "version": "0.1.9",
   "description": "Animated icons in four styles (outline, solid, duotone, glass). Every icon moves, every icon takes any colour, and motion is optional. SVG for the web, Lottie for iOS, Android, Flutter and React Native.",
   "homepage": "https://icons.ayangabryl.com",
   "repository": {

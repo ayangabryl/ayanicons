@@ -402,8 +402,9 @@ const sheet = (k: Key[] = settle): Item[] => [
 ];
 /** A closed folder: its back with the tab, and the front that gives a little. */
 const folderShut = (k: Key[] = settle): Item[] => [
+  // in glass the front is a frosted pane like the back, not solid colour, so what is printed on it reads
   { role: 'main', type: 'poly', pts: [[8, 9], [17.6, 9], [21.6, 13.5], [40, 13.5], [40, 38], [8, 38]], round: 2 },
-  { role: 'tint', overlap: true, type: 'rect', x: 6, y: 19.5, w: 36, h: 21, r: 4.5, pivot: [24, 40.5], k },
+  { role: 'tint', overlap: true, type: 'rect', x: 6, y: 19.5, w: 36, h: 21, r: 4.5, glass: { solid: false }, pivot: [24, 40.5], k },
 ];
 /** A clipboard and its clip. */
 const board = (): Item[] => [
