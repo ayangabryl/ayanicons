@@ -8,3 +8,15 @@ scripts/out
 web/.seenry/review
 .wrangler
 __pycache__
+promo/study/
+promo/frames/
+promo/stills/
+promo/film.silent.mp4
+promo/mix.m4a
+promo/.work/
+promo/.review/
+promo/.seekcheck.mjs
+promo/index.html
+promo/mix.wav
+promo/film.mp4
+promo/media/

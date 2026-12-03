@@ -1,0 +1,50 @@
+[
+ {
+  "time": 0.5,
+  "text": "Icons that send, like, ring and pay.",
+  "kind": "copy",
+  "source": "the headline of icons.ayangabryl.com (web/src/components/Hero.astro)"
+ },
+ {
+  "time": 0.5,
+  "text": "Each icon moves as shown",
+  "kind": "measured",
+  "source": "renderSVG() from src/render.ts, the package's own drawing and keyframes, seeked frame by frame; nothing is redrawn for the film"
+ },
+ {
+  "time": 4,
+  "text": "Outline, Solid, Duotone, Glass",
+  "kind": "quoted",
+  "source": "VARIANTS in src/render.ts; Glass is shown without the web's blur layer, as in the SVG files"
+ },
+ {
+  "time": 8,
+  "text": "Every icon has its own sound.",
+  "kind": "measured",
+  "source": "sound/scores.json: 663 icons, one mixed recording each; scripts/sounds.ts refuses two icons outside one family sharing a lead recording"
+ },
+ {
+  "time": 14,
+  "text": "663 animated icons",
+  "kind": "measured",
+  "source": "names().length in src/render.ts at ayanicons 0.1.10; all are drawn in the grid (the eight played first are moved to its middle row)"
+ },
+ {
+  "time": 16,
+  "text": "Every sound in this film is an icon.",
+  "kind": "measured",
+  "source": "cues.json holds no music and no voice; its 43 cues are these icons' own files from sound/, some cut short: bag, beer, bell-ring, bolt, book, bookmark, camera, candle, coins, copy, dice, droplet, fire, flag, gamepad, gift, hammer, heart-burst, ice-cream, key, lightbulb, mic, paperclip, party, phone, pin, radio, rocket, save, send-trail, tooth, trash, tv, umbrella, volume, water-bottle, wine, wrench"
+ },
+ {
+  "time": 16.5,
+  "text": "npm i ayanicons",
+  "kind": "quoted",
+  "source": "https://www.npmjs.com/package/ayanicons"
+ },
+ {
+  "time": 16.5,
+  "text": "icons.ayangabryl.com",
+  "kind": "quoted",
+  "source": "the live site"
+ }
+]
