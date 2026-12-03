@@ -600,7 +600,7 @@ export const FIT: Record<string, number[]> = {
  "tornado": [ 24,  24, 0.886 ],
  "snowman": [ 24,  23, 0.927 ],
  "shooting-star": [ 24.25,  24, 0.886 ],
- "planet": [ 24,  24, 1.013 ],
+ "planet": [ 24,  24, 0.927 ],
  "wave": [ 24,  27.5, 0.874 ],
  "volcano": [ 24,  24.25, 0.85 ],
  "cactus": [ 24,  24.25, 0.933 ],

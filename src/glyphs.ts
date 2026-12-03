@@ -4164,8 +4164,8 @@ const DRAWN = {
   ],
   // A planet turns inside its tilting ring
   planet: [
-    { role: 'main', type: 'circle', cx: 24, cy: 24, r: 12, k: [[0, {}, 'in'], [8, { s: 0.94 }, 'out'], [20, { s: 1.04 }, 'inOut'], [30, {}]] },
-    { role: 'main', type: 'curve', d: 'M12.5 20.4C8.6 21.2 6 22.5 6 24C6 26.54 14.06 28.6 24 28.6S42 26.54 42 24C42 22.5 39.4 21.2 35.5 20.4', w: 3.2, glass: { detail: true }, rot: -20, pivot: [24, 24], k: [[0, {}, 'in'], [8, { r: -8 }, 'out'], [20, { r: 8 }, 'inOut'], [30, { r: -3 }, 'inOut'], [38, {}]] },
+    { role: 'main', type: 'circle', cx: 24, cy: 24, r: 12.5, k: [[0, {}, 'in'], [8, { s: 0.94 }, 'out'], [20, { s: 1.04 }, 'inOut'], [30, {}]] },
+    { role: 'main', type: 'curve', d: 'M7.71 21.39C5.3 22.15 4 23.06 4 24C4 26.49 12.95 28.5 24 28.5S44 26.49 44 24C44 23.06 42.7 22.15 40.29 21.39', w: 3.2, glass: { detail: true }, rot: -20, pivot: [24, 24], k: [[0, {}, 'in'], [8, { r: -8 }, 'out'], [20, { r: 8 }, 'inOut'], [30, { r: -3 }, 'inOut'], [38, {}]] },
   ],
   // A wave rears up and curls over
   wave: [
