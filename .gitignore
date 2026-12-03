@@ -20,3 +20,6 @@ promo/index.html
 promo/mix.wav
 promo/film.mp4
 promo/media/
+promo/.render.log
+promo/film-*.mp4
+scripts/out/
