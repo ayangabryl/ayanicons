@@ -3031,12 +3031,12 @@ const DRAWN = {
   ],
   // Searching inside a file: the glass looks over the page
   'file-search': [...sheet(),
-    { role: 'main', type: 'group', parts: [{ type: 'curve', d: circleD(30, 30.5, 6.8), w: 3.4 }, { type: 'line', pts: [[35, 35.5], [41.5, 42]], w: 3.4 }], glass: { solid: true }, cx: 31, cy: 31.5, k: [[0, {}, 'inOut'], [10, { dx: -2, dy: -2, r: -6 }, 'inOut'], [20, { dx: 2, dy: -2.5, r: 4 }, 'inOut'], [30, { dx: 2, dy: 1.5, r: 6 }, 'inOut'], [40, {}]] },
+    { role: 'accent', type: 'group', parts: [{ type: 'curve', d: circleD(22.5, 27.5, 5.2), w: 2.8 }, { type: 'line', pts: [[26.5, 31.5], [31, 36]], w: 2.8 }], cx: 24, cy: 29, k: [[0, {}, 'inOut'], [10, { dx: -2.5, dy: -1.5 }, 'inOut'], [20, { dx: 2.5, dy: -2.5 }, 'inOut'], [30, { dx: 1.5, dy: 2 }, 'inOut'], [40, {}]] },
   ],
   // A protected file: the padlock closes on it
   'file-lock': [...sheet(),
-    { role: 'main', type: 'curve', d: 'M28.5 31V27.5C28.5 25 30.5 23 33 23S37.5 25 37.5 27.5V31', w: 3, glass: { solid: true }, k: [[4, {}, 'in'], [10, { dy: -3.5 }, 'out'], [18, { dy: 0.6 }, 'in'], [24, {}]] },
-    { role: 'main', type: 'rect', x: 24.5, y: 30.5, w: 17, h: 13, r: 3.6, glass: { solid: true }, pivot: [33, 43.5], k: [[16, {}, 'in'], [20, { s: [1.06, 0.9] }, 'out'], [28, {}]] },
+    { role: 'accent', type: 'curve', d: 'M20 28V25C20 22.8 21.8 21 24 21S28 22.8 28 25V28', w: 2.8, k: [[4, {}, 'in'], [10, { dy: -3 }, 'out'], [18, { dy: 0.5 }, 'in'], [24, {}]] },
+    { role: 'accent', type: 'rect', x: 16.5, y: 27.5, w: 15, h: 10.5, r: 3, pivot: [24, 38], k: [[16, {}, 'in'], [20, { s: [1.06, 0.9] }, 'out'], [28, {}]] },
   ],
   // A person's file: a CV, a profile on paper
   'file-user': [...sheet(),
@@ -4163,9 +4163,8 @@ const DRAWN = {
   ],
   // A planet turns inside its tilting ring
   planet: [
-    { role: 'main', type: 'curve', d: 'M4 24C4 20.7 12.95 18 24 18S44 20.7 44 24', w: 3.2, rot: -20, glass: { solid: true }, pivot: [24, 24], k: [[0, {}, 'in'], [8, { r: -8 }, 'out'], [20, { r: 8 }, 'inOut'], [30, { r: -3 }, 'inOut'], [38, {}]] },
-    { role: 'main', type: 'circle', cx: 24, cy: 24, r: 11.5, k: [[0, {}, 'in'], [8, { s: 0.94 }, 'out'], [20, { s: 1.04 }, 'inOut'], [30, {}]] },
-    { role: 'main', type: 'curve', d: 'M44 24C44 27.3 35.05 30 24 30S4 27.3 4 24', w: 3.2, rot: -20, glass: { solid: true }, pivot: [24, 24], k: [[0, {}, 'in'], [8, { r: -8 }, 'out'], [20, { r: 8 }, 'inOut'], [30, { r: -3 }, 'inOut'], [38, {}]] },
+    { role: 'main', type: 'circle', cx: 24, cy: 24, r: 12, k: [[0, {}, 'in'], [8, { s: 0.94 }, 'out'], [20, { s: 1.04 }, 'inOut'], [30, {}]] },
+    { role: 'main', type: 'curve', d: 'M12.5 20.4C8.6 21.2 6 22.5 6 24C6 26.54 14.06 28.6 24 28.6S42 26.54 42 24C42 22.5 39.4 21.2 35.5 20.4', w: 3.2, glass: { detail: true }, rot: -20, pivot: [24, 24], k: [[0, {}, 'in'], [8, { r: -8 }, 'out'], [20, { r: 8 }, 'inOut'], [30, { r: -3 }, 'inOut'], [38, {}]] },
   ],
   // A wave rears up and curls over
   wave: [
