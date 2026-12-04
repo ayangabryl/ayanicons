@@ -1,0 +1,17 @@
+{
+ "music": {
+  "file": "media/music.mp3",
+  "plan": {
+   "positive_global_styles": ["modern minimal electronic", "product film score", "120 BPM", "4/4", "precise and clean", "instrumental", "soft analog synth plucks", "deep round kick", "crisp light percussion", "warm sub bass", "satisfying and playful", "lots of space for sound effects on top"],
+   "negative_global_styles": ["vocals", "voice", "cheesy corporate", "epic orchestral", "tempo changes", "dubstep", "heavy distortion", "busy melodies", "lo-fi hiss"],
+   "sections": [
+    {"section_name": "Intro pulse", "positive_local_styles": ["a single soft synth pluck on the downbeat", "then a quiet steady kick on every beat", "muted plucks on off-beats", "very sparse"], "negative_local_styles": ["loud drums", "melody"], "duration_ms": 8000, "lines": []},
+    {"section_name": "Build", "positive_local_styles": ["add closed hi-hats on eighth notes", "a short bass line", "pluck arpeggio", "rising energy"], "negative_local_styles": ["drop", "crash cymbals"], "duration_ms": 6000, "lines": []},
+    {"section_name": "Groove", "positive_local_styles": ["full clean groove", "kick, clap on 2 and 4, hats, bass, plucks", "bouncy and confident"], "negative_local_styles": ["vocals"], "duration_ms": 4000, "lines": []},
+    {"section_name": "Breakdown", "positive_local_styles": ["drums drop out", "wide airy stereo pad", "soft sub bass on the downbeats", "spacious and calm", "lots of room"], "negative_local_styles": ["kick", "hi-hats", "busy elements"], "duration_ms": 8000, "lines": []},
+    {"section_name": "Riser into drop", "positive_local_styles": ["two seconds of rising filter sweep and snare roll", "then a full satisfying drop with kick, clap, bass and plucks"], "negative_local_styles": ["long riser"], "duration_ms": 4000, "lines": []},
+    {"section_name": "Outro", "positive_local_styles": ["groove thins out", "final pluck chord that resolves", "last bar almost silent so it loops back to the intro"], "negative_local_styles": ["fade to long reverb tail", "new elements"], "duration_ms": 6000, "lines": []}
+   ]
+  }
+ }
+}

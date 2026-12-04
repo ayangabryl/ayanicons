@@ -1,5 +1,5 @@
 // Builds the trailer's page, cue sheet and truth ledger from the icon set itself.
-// Fifth cut: walls of icons at a readable size, the four styles sweeping across a wall, badges in use, spatial sound,
+// Sixth cut, on a 120 BPM score: walls of icons at a readable size, the four styles sweeping across a wall, badges in use, spatial sound,
 // all 663 streaming past, the name; the last frame is the first. The only soundtrack is the icons' own recordings,
 // each one whole and alone, so every sound can be heard: no two overlap, except a badge on its own icon.
 // Run from the repo root: npx tsx promo/build.ts
@@ -78,11 +78,12 @@ const inst = (name: string, o: RenderOptions, win: Win[], plays: number[], enter
   return `<span class="ic" data-w="${win.map(([a, b]) => `${a.toFixed(3)}-${b.toFixed(3)}`).join(';')}" data-p="${plays.map((p) => p.toFixed(3)).join(',')}" data-e="${enter}"${extra}>${svg}</span>`;
 };
 // ---------- when each part begins: every sound in it is heard whole, one after another ----------
-const TOUR = known(['camera', 'car', 'umbrella', 'butterfly', 'gamepad', 'music', 'map', 'bird', 'cake', 'alarm', 'coffee', 'heart']);
-const TOUR_A = 2.2, STEP = 0.62, TOUR_B = TOUR_A + TOUR.length * STEP;
-const F1 = TOUR_B + 0.45;                 // the wall turns over
-const WALL_END = F1 + 5.9, BADGE_END = WALL_END + 3.1, SP_END = BADGE_END + 6.6, RIV_A = SP_END, END_A = RIV_A + 4;
-const FILM = +(END_A + 5).toFixed(3), LOOP = END_A + 3.6;
+// The score is 120 BPM: a beat every half second, a bar every two. Every icon sound lands on a beat and every part starts on a bar.
+const TOUR = known(['camera', 'car', 'umbrella', 'butterfly', 'gamepad', 'music', 'map', 'bird', 'cake', 'pizza', 'ice-cream', 'heart']);
+const TOUR_A = 2, STEP = 0.5, TOUR_B = TOUR_A + TOUR.length * STEP;   // 2 to 8: a dozen icons, one a beat
+const F1 = TOUR_B;                        // 8: the wall turns over; 10 to 13 the styles; the score's drop is at 16
+const WALL_END = F1 + 6, BADGE_END = WALL_END + 4, SP_END = BADGE_END + 8, RIV_A = SP_END, END_A = RIV_A + 4;
+const FILM = END_A + 6, LOOP = END_A + 3.6;
 
 // ---------- 0 to 7.9s: the wall. One icon close up, then thirty-two; the wall turns over twice; then the four styles sweep across it ----------
 const COLS = 8, ROWS = 4, CELL = 240;
@@ -92,7 +93,7 @@ const PAGES = [
   known(['train', 'bus', 'ship', 'taxi', 'helicopter', 'sailboat', 'hot-air-balloon', 'suitcase', 'hammer', 'wrench', 'toolbox', 'key', 'lock', 'shield', 'crown', 'gem', 'burger', 'donut', 'wine', 'beer', 'cheese', 'apple', 'candle', 'dice', 'planet', 'rainbow', 'snowman', 'volcano', 'palm-tree', 'campfire', 'mushroom', 'tulip']),
 ];
 const HERO = 11, HC = HERO % COLS, HR = Math.floor(HERO / COLS);   // the bell: the film opens and ends close on it
-const flip = (k: number, c: number, r: number) => [F1, F1 + 0.75][k] + (c + r) * 0.035;
+const flip = (k: number, c: number, r: number) => [F1, F1 + 1][k] + (c + r) * 0.035;
 const sweep = (k: number, c: number) => F1 + 2 + k + c * 0.0625;   // outline, solid, duotone, glass: a column every thirty-second note
 const heroStart = sound(PAGES[0][HERO], 0.5, 0.55);
 // the rest of the first wall plays outward from the bell as the camera pulls back
@@ -100,31 +101,32 @@ const ring = PAGES[0].map((_, i) => i).filter((i) => i !== HERO).sort((a, b) => 
 const rippleAt = (i: number) => 1.0 + ring.indexOf(i) * (1 / 31);
 // then, one at a time, a dozen of them play again and are heard, crossing the wall from left to right
 const tourHit = new Map(TOUR.map((name, j) => [PAGES[0].indexOf(name), TOUR_A + j * STEP]));
-const tourStart = new Map([...tourHit].map(([i, hit]) => [i, sound(PAGES[0][i], hit, 0.6)]));
+const tourStart = new Map([...tourHit].map(([i, hit]) => [i, sound(PAGES[0][i], hit, 0.8)]));
+const onBeat = new Map<string, number>();
+[[0, 2], [1, 1]].forEach(([k, i]) => { const x = PAGES[k + 1][i]; onBeat.set(`f${k}:${i}`, sound(x, [F1, F1 + 1][k] + 0.5, 0.75)); });
+[0, 1, 2, 3].forEach((k) => { const x = PAGES[2][COLS * k]; onBeat.set(`s${k}:${COLS * k}`, sound(x, F1 + 2 + k + 0.5, 0.8)); });
 const cells: string[] = [];
 for (let i = 0; i < COLS * ROWS; i++) {
   const c = i % COLS, r = Math.floor(i / COLS), f1 = flip(0, c, r), f2 = flip(1, c, r), [o, s, d, g] = [0, 1, 2, 3].map((k) => sweep(k, c));
   const [a, b, x] = PAGES.map((p) => p[i]);
   cells.push(`<div class="cell" style="left:${c * CELL}px;top:${r * CELL}px"${tourHit.has(i) ? ` data-hit="${tourHit.get(i)!.toFixed(3)}"` : ''}>`
     + inst(a, { variant: 'color' }, [[0, f1], [LOOP, FILM + 1]], [i === HERO ? heroStart : rippleAt(i), ...(tourStart.has(i) ? [tourStart.get(i)!] : [])])
-    + inst(b, { variant: 'color' }, [[f1, f2]], [f1], 'roll')
-    + inst(x, { variant: 'color' }, [[f2, o], [s, d]], [f2, s], 'roll')
-    + inst(x, { variant: 'outline', color: INK }, [[o, s]], [o], 'pop')
-    + inst(x, { variant: 'duotone' }, [[d, g]], [d], 'pop')
-    + inst(x, { variant: 'glass' }, [[g, WALL_END]], [g], 'pop')
+    + inst(b, { variant: 'color' }, [[f1, f2]], [onBeat.get(`f0:${i}`) ?? f1], 'roll')
+    + inst(x, { variant: 'color' }, [[f2, o], [s, d]], [onBeat.get(`f1:${i}`) ?? f2, onBeat.get(`s1:${i}`) ?? s], 'roll')
+    + inst(x, { variant: 'outline', color: INK }, [[o, s]], [onBeat.get(`s0:${i}`) ?? o], 'pop')
+    + inst(x, { variant: 'duotone' }, [[d, g]], [onBeat.get(`s2:${i}`) ?? d], 'pop')
+    + inst(x, { variant: 'glass' }, [[g, WALL_END]], [onBeat.get(`s3:${i}`) ?? g], 'pop')
     + `</div>`);
 }
 // each turn of the wall and each style is heard once, whole: the sound of one icon it brings, in the corner where it starts
-[[0, 2], [1, 1]].forEach(([k, i]) => { const x = PAGES[k + 1][i]; sound(x, flip(k, i % COLS, Math.floor(i / COLS)) + first(x), 0.6); });
-[0, 1, 2, 3].forEach((k) => { const x = PAGES[2][COLS * k]; sound(x, sweep(k, 0) + first(x), 0.6); });
 const wallHTML = `<section class="scene" id="wall" data-a="0" data-b="${WALL_END}"><div class="win"><div class="grid" style="transform-origin:${(HC + 0.5) * CELL}px ${(HR + 0.5) * CELL}px">${cells.join('')}</div></div></section>`;
 
 // ---------- 7.9 to 11s: badges. Eight icons in use; four already carry one, and a badge arrives on each of the others in turn, heard ----------
-const BADGES: [string, string | number, number | null][] = [['bell', 1, WALL_END + 0.1], ['calendar', 'dot', null], ['cart', 'check', WALL_END + 0.85], ['folder', 'x', null], ['chat', 'new', null], ['mail', '99+', WALL_END + 1.6], ['shield', 'alert', null], ['user', 'plus', WALL_END + 2.35]];
+const BADGES: [string, string | number, number | null][] = [['bell', 1, WALL_END + 0.5], ['calendar', 'dot', null], ['cart', 'check', WALL_END + 1.5], ['folder', 'x', null], ['chat', 'new', null], ['mail', '99+', WALL_END + 2], ['shield', 'alert', null], ['user', 'plus', WALL_END + 3]];
 const badgeCols = BADGES.map(([name, mark, hit], k) => {
   const pos = `left:${220 + (k % 4) * 400}px;top:${k < 4 ? 110 : 500}px`;
   if (hit === null) return `<div class="big b" style="${pos}">${inst(name, { variant: 'color', badge: mark, badgeColor: 'own' }, [[WALL_END, BADGE_END]], [])}</div>`;
-  const start = sound(name, hit, 0.55);
+  const start = sound(name, hit, 0.7);
   // as in the package: the badge's sound comes 0.4s into the motion, quieter than the icon's own
   const kind = typeof mark === 'number' || !['plus', 'minus', 'check', 'x', 'alert', 'dot'].includes(String(mark)) ? 'text' : String(mark);
   copyFileSync(`sound/badge--${kind}.mp3`, `${OUT}/media/sound/badge--${kind}.mp3`);
@@ -133,22 +135,19 @@ const badgeCols = BADGES.map(([name, mark, hit], k) => {
 });
 const badgeHTML = `<section class="scene" id="badges" data-a="${WALL_END}" data-b="${BADGE_END}">${badgeCols.join('')}</section>`;
 
-// ---------- in the dark: a listener inside a sphere of points. The headphones' own clicks land in one ear, then the other;
-// then two recordings travel round the front of the listener. Each point lights with the level that has reached it from the sound,
-// travelling outward, the left points with the left channel and the right points with the right ----------
-const LISTENER = 'headphones', TRAVELLERS = known(['signature', 'share']);
-const SPH = { cx: 960, cy: 490, R: 400, orbit: 450, below: 150, D: 1900, v: 2200 };
-const lStart = sound(LISTENER, BADGE_END + 1.0, 0.8);
+// ---------- 18 to 26s, in the dark: a 3D shot rendered in Blender (promo/spatial.py). The headphones' own clicks light one ear cup,
+// then the other; then three recordings orbit the listener as lights, each where its sound is between left and right ----------
+const LISTENER = 'headphones', TRAVELLERS = known(['signature', 'share', 'send']);
+const lStart = sound(LISTENER, BADGE_END + 1, 0.8);
 measure(LISTENER);
-const travel = TRAVELLERS.map((name, k) => { const start = sound(name, BADGE_END + [3.0, 4.9][k], 0.85); measure(name); return { name, start }; });
-const spatialHTML = `<section class="scene dark" id="spatial" data-a="${BADGE_END}" data-b="${SP_END}">
-<canvas id="dots" width="1920" height="1080"></canvas>
-<div class="listener" data-fx="${LISTENER}" data-start="${lStart}" data-c="${colour(LISTENER)}">${inst(LISTENER, { variant: 'color' }, [[BADGE_END, SP_END]], [lStart])}</div>
-${travel.map(({ name, start }) => `<div class="tr" data-fx="${name}" data-start="${start}" data-c="${colour(name)}">${inst(name, { variant: 'color' }, [[BADGE_END, SP_END]], [start])}</div>`).join('')}
-</section>`;
+const travel = TRAVELLERS.map((name, k) => { const start = sound(name, BADGE_END + 3 + 2 * k, 0.85); measure(name); return { name, start }; });
+const SP_FRAMES = Math.round((SP_END - BADGE_END) * 60);
+writeFileSync(`${OUT}/media/spatial.json`, JSON.stringify({ fps: 60, from: BADGE_END, frames: SP_FRAMES,
+  listener: { start: lStart, ...FX[LISTENER] }, travellers: travel.map(({ name, start }) => ({ name, start, color: colour(name), ...FX[name] })) }));
+const spatialHTML = `<section class="scene dark" id="spatial" data-a="${BADGE_END}" data-b="${SP_END}"><img id="sp3d" alt="" width="1920" height="1080"></section>`;
 
 // ---------- 15 to 19.6s: all of them. Five rows stream past in turn directions and settle; the count runs up with them ----------
-const PER = Math.ceil(ALL.length / 5), PITCH = 190, STRIP = PER * PITCH, TRAVEL = (PER - 10) * PITCH, RIV_SETTLE = RIV_A + 3, RIV_B = RIV_A + 4.6;
+const PER = Math.ceil(ALL.length / 5), PITCH = 190, STRIP = PER * PITCH, TRAVEL = (PER - 10) * PITCH, RIV_SETTLE = RIV_A + 2, RIV_B = RIV_A + 4.6;
 const LAND = 'party';
 const pool = ALL.filter((x) => x !== LAND);
 const rowsOf = [0, 1, 2, 3, 4].map((r) => Array.from({ length: PER }, (_, i) => pool[(r * PER + i) % pool.length]));
@@ -163,12 +162,12 @@ const rows = rowsOf.map((list, r) => `<div class="river" data-r="${r}" style="to
   return still ? `<span class="rv" style="left:${x}px">${inst(name, { variant: 'color' }, [[RIV_A, RIV_B + 0.1]], [start])}</span>` : `<span class="rv" style="left:${x}px">${renderSVG(name, { variant: 'color', id: `r${r}_${i}` })}</span>`;
 }).join('') + `</div>`);
 // the rush is heard once, as wind, where the rows are fastest
-sound('wind', RIV_A + 1.2, 0.5);
+sound('wind', RIV_A + 0.5, 0.5);
 const riverHTML = `<section class="scene" id="rivers" data-a="${RIV_A}" data-b="${RIV_B}"><div class="win2">${rows.join('')}</div></section>`;
 
 // ---------- 19 to 22.9s: the name, with the four icons of the site's headline; then back to the bell ----------
 const flourish = known(['send-trail', 'heart-burst', 'bell-ring', 'coins']);
-const encore = flourish.map((name, i) => { const hit = END_A + 0.5 + i * 0.25; if (i === 0) sound(name, hit, 0.6); return `<span class="e" data-hit="${hit}">${inst(name, { variant: 'color' }, [[END_A, FILM]], [hit - first(name)])}</span>`; });
+const encore = flourish.map((name, i) => { const hit = END_A + 0.5 + i * 0.25; if (i === 0) sound(name, hit, 0.85); return `<span class="e" data-hit="${hit}">${inst(name, { variant: 'color' }, [[END_A, FILM]], [hit - first(name)])}</span>`; });
 const mark = (s: number) => `<svg viewBox="0 0 48 48" width="${s}" height="${s}"><rect width="48" height="48" rx="12" fill="${BLUE}"/><g fill="none" stroke="#fff" stroke-width="5.4" stroke-linecap="round"><circle cx="21.6" cy="24" r="8.7"/><path d="M33.2 15.4V32.6"/></g></svg>`;
 const endHTML = `<section class="scene clear" id="end" data-a="${END_A}" data-b="${LOOP + 0.35}"><div class="in"><div class="again">${encore.join('')}</div><div class="brand">${mark(170)}<span>ayanicons</span></div><p class="url">icons.ayangabryl.com</p></div></section>`;
 
@@ -197,9 +196,7 @@ body{font-family:Inter,system-ui,sans-serif;font-weight:500;font-feature-setting
 .big{position:absolute;top:290px;width:320px;height:320px}
 .big.b{width:280px;height:280px}
 .dark .big{top:200px}
-#dots{position:absolute;inset:0;width:1920px;height:1080px}
-.listener{position:absolute;left:${SPH.cx - 120}px;top:${SPH.cy - 120}px;width:240px;height:240px}
-.tr{position:absolute;left:0;top:0;width:150px;height:150px;opacity:0;transform-origin:75px 75px}
+#sp3d{position:absolute;inset:0;width:1920px;height:1080px;display:block}
 .win2{position:absolute;left:0;top:0;width:1920px;height:960px;overflow:hidden}
 .river{position:absolute;left:0;height:150px}
 .rv{position:absolute;top:0;width:150px;height:150px}
@@ -238,56 +235,14 @@ const ICONS = $$('.ic').map(el => ({ el, svg: el.firstElementChild, scene: SC.ge
   w: el.dataset.w.split(';').map(x => x.split('-').map(Number)), p: el.dataset.p ? el.dataset.p.split(',').map(Number) : [] }));
 const grid = $('#wall .grid'), wall = SC.get($('#wall'));
 const cap = $('#cap'), bug = $('#bug');
-const SPH = ${JSON.stringify(SPH)};
-const LIS = { fx: $('#spatial .listener').dataset.fx, start: +$('#spatial .listener').dataset.start, c: $('#spatial .listener').dataset.c };
-const TR = $$('#spatial .tr').map(el => ({ el, fx: el.dataset.fx, start: +el.dataset.start, c: el.dataset.c }));
 const TOURC = $$('#wall .cell[data-hit]').map(el => ({ el, hit: +el.dataset.hit })), CELLS = $$('#wall .cell');
-const cv = $('#dots'), g2 = cv.getContext('2d');
-const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
-for (const s of [LIS, ...TR]) s.rgb = rgb(s.c);
-/** Points spread evenly over a sphere. */
-const PTS = Array.from({ length: 2400 }, (_, i) => { const y = 1 - 2 * (i + .5) / 2400, r = Math.sqrt(1 - y * y), a = i * Math.PI * (3 - Math.sqrt(5)); return [Math.cos(a) * r * SPH.R, y * SPH.R, Math.sin(a) * r * SPH.R]; });
-/** Where a sound at balance p sits: the listener's own clicks at its ears; a travelling sound on the front of a ring below and around it. */
-const place = (s, p) => s === LIS ? [p * 135, 0, 0] : [SPH.orbit * Math.sin(p * Math.PI / 2), SPH.below, SPH.orbit * Math.cos(p * Math.PI / 2)];
-const proj = ([x, y, z]) => { const k = SPH.D / (SPH.D - z); return [SPH.cx + x * k, SPH.cy + y * k, k]; };
-function dots(t) {
-  g2.clearRect(0, 0, 1920, 1080);
-  const turn = (t - NIGHT_A) * .2, tilt = -.38, ct = Math.cos(turn), st = Math.sin(turn), cx = Math.cos(tilt), sx = Math.sin(tilt);
-  const fade = E.out(prog(t, NIGHT_A, NIGHT_A + .5)) * (1 - E.in(prog(t, NIGHT_B - .35, NIGHT_B)));
-  // where each sound is, and how loud it has been, a frame at a time
-  const src = [];
-  for (const s of [LIS, ...TR]) { const f = FX[s.fx], i = Math.floor((t - s.start) * 60); if (i < -30 || i > f.l.length + 90) continue; src.push({ s, f, at: place(s, at(f.pan, i)) }); }
-  const list = PTS.map(([x, y, z]) => { const x1 = x * ct + z * st, z1 = -x * st + z * ct, y1 = y * cx - z1 * sx, z2 = y * sx + z1 * cx; return [x1, y1, z2]; }).sort((a, b) => a[2] - b[2]);
-  for (const q of list) {
-    const [px, py, k] = proj(q), depth = (q[2] / SPH.R + 1) / 2, u = clamp((q[0] / SPH.R + 1) / 2);
-    let lit = 0, R = 0, G = 0, B = 0;
-    for (const { s, f, at: o } of src) {
-      const d = Math.hypot(q[0] - o[0], q[1] - o[1], q[2] - o[2]), i = Math.floor((t - d / SPH.v - s.start) * 60);
-      if (i < 0 || i >= f.l.length) continue;
-      const lv = 2.2 * (at(f.l, i) * (1 - u) + at(f.r, i) * u) ** 1.5 / (1 + (d / 380) ** 2);
-      lit += lv; R += lv * s.rgb[0]; G += lv * s.rgb[1]; B += lv * s.rgb[2];
-    }
-    const a = (.12 + .4 * depth + Math.min(1, lit) * .6) * fade;
-    const w = Math.min(1, lit * 1.6), cr = lit ? R / lit : 225, cg = lit ? G / lit : 232, cb = lit ? B / lit : 255;
-    g2.fillStyle = 'rgba(' + Math.round(225 + (cr - 225) * w) + ',' + Math.round(232 + (cg - 232) * w) + ',' + Math.round(255 + (cb - 255) * w) + ',' + a.toFixed(3) + ')';
-    g2.beginPath(); g2.arc(px, py, (1.9 + 2.4 * Math.min(1, lit)) * k, 0, 6.2832); g2.fill();
-  }
-  // each travelling sound: its icon where the sound is, a soft light under it, and the path it has taken
-  for (const s of TR) {
-    const f = FX[s.fx], i = Math.floor((t - s.start) * 60), n = f.pan.length;
-    const vis = E.out(prog(t, s.start - .5, s.start - .1)) * (1 - E.in(prog(t, s.start + n / 60 + .1, s.start + n / 60 + .5))) * fade;
-    const [x, y, k] = proj(place(s, at(f.pan, i))), lv = i >= 0 && i < n ? Math.max(f.l[i], f.r[i]) : 0;
-    s.el.style.opacity = vis.toFixed(3);
-    s.el.style.transform = 'translate(' + (x - 75).toFixed(1) + 'px,' + (y - 75).toFixed(1) + 'px) scale(' + (k * .95).toFixed(3) + ')';
-    if (vis > 0) {
-      const gr = g2.createRadialGradient(x, y, 0, x, y, 120 * k);
-      gr.addColorStop(0, 'rgba(' + s.rgb.join(',') + ',' + (.1 + .3 * lv) * vis + ')'); gr.addColorStop(1, 'rgba(' + s.rgb.join(',') + ',0)');
-      g2.fillStyle = gr; g2.beginPath(); g2.arc(x, y, 120 * k, 0, 6.2832); g2.fill();
-      g2.strokeStyle = 'rgba(' + s.rgb.join(',') + ',' + (.55 * vis) + ')'; g2.lineWidth = 3; g2.lineCap = 'round'; g2.beginPath();
-      for (let j = 0; j <= Math.min(Math.max(i, 0), n - 1); j++) { const [a, b] = proj(place(s, f.pan[j])); j ? g2.lineTo(a, b) : g2.moveTo(a, b); }
-      g2.stroke();
-    }
-  }
+const sp3d = $('#sp3d'), SP_FRAMES = ${SP_FRAMES};
+let pending = null;
+/** The 3D shot's frame for this moment, and a promise that it is decoded before the frame is taken. */
+function shot(t) {
+  const f = Math.max(0, Math.min(SP_FRAMES - 1, Math.round((t - NIGHT_A) * 60)));
+  const src = 'media/spatial/' + String(f).padStart(4, '0') + '.jpg';
+  if (sp3d.getAttribute('src') !== src) { sp3d.setAttribute('src', src); pending = sp3d.decode().catch(() => {}); }
 }
 const rivers = $$('.river').map(el => ({ el, r: +el.dataset.r })), blur = $('#hbv');
 const endIn = $('#end .in'), again = $$('#end .e').map(el => ({ el, hit: +el.dataset.hit })), brand = $('#end .brand'), url = $('#end .url');
@@ -325,7 +280,7 @@ function render(t) {
   cap.style.transform = 'scale(' + (1 + .1 * (1 - E.out5(prog(t, CAPS[ci][0], CAPS[ci][0] + .35)))) + ')';
   bug.style.opacity = t >= END_A ? 1 - prog(t, END_A, END_A + .3) : prog(t, 1.5, 1.9);
 
-  if (t >= NIGHT_A && t < NIGHT_B) dots(t);
+  if (t >= NIGHT_A && t < NIGHT_B) shot(t);
 
   // the tour: the rest of the wall steps back while each icon in turn plays and is heard
   if (wall.on) {
@@ -370,7 +325,7 @@ $('#scrub').max = FILM.duration;
 let playing = !RENDER, t0 = performance.now(), cur = 0;
 const audio = RENDER ? null : new Audio('mix.m4a');
 function go(t) { cur = t; render(t); $('#scrub').value = t; $('#time').textContent = t.toFixed(2); }
-window.__seek = t => { render(t); return true; };
+window.__seek = t => { pending = null; render(t); return pending || true; };
 window.__ready = document.fonts.ready;
 function tick(now) { if (playing) { cur = ((now - t0) / 1000) % FILM.duration; go(cur); } requestAnimationFrame(tick); }
 $('#play').onclick = () => { playing = !playing; $('#play').textContent = playing ? 'Pause' : 'Play'; t0 = performance.now() - cur * 1000;
@@ -398,16 +353,16 @@ writeFileSync(`${OUT}/index.html`, `<!doctype html><html lang="en"><head><meta c
   }
   console.log(heardAt.map((h) => `${h.a.toFixed(2)}-${h.b.toFixed(2)} ${h.c.file.replace('media/sound/', '')}`).join('\n'));
 }
-writeFileSync(`${OUT}/cues.json`, JSON.stringify({ duration: FILM, bpm: 120, video: 'film.silent.mp4', out: 'film.mp4', sfx: cues.sort((a, b) => a.at - b.at), sfx_duck_db: 0, loudness: { lufs: -19.2, true_peak: -1.5 } }, null, 1));
+writeFileSync(`${OUT}/cues.json`, JSON.stringify({ duration: FILM, bpm: 120, video: 'film.silent.mp4', out: 'film.mp4', sfx: cues.sort((a, b) => a.at - b.at), sfx_duck_db: 3, music: { file: 'media/music-cut.wav', fade_out: 0, gain_db: 0 }, loudness: { lufs: -16, true_peak: -1.5 } }, null, 1));
 
 const shownOnWall = new Set(PAGES.flat()).size;
 writeFileSync(`${OUT}/claims.json`, JSON.stringify([
   { time: 0.5, text: 'Each icon moves as shown', kind: 'measured', source: 'renderSVG() from src/render.ts, the package\'s own drawing and keyframes, seeked frame by frame; nothing is redrawn for the film' },
   { time: F1 + 2, text: 'Outline, Solid, Duotone, Glass', kind: 'quoted', source: 'VARIANTS in src/render.ts; Glass is shown without the web\'s blur layer, as in the SVG files' },
   { time: WALL_END + 0.1, text: 'Badges: a count, a tick, a plus, 99+', kind: 'measured', source: 'renderSVG() with the badge option at ayanicons 0.1.10, with the package\'s own badge sounds placed 0.4s into the motion as src/sound.ts does' },
-  { time: BADGE_END + 1, text: 'Spatial sound. A travelling icon is drawn where its sound sits between left and right, on the front of a ring around the listener; each point of the sphere lights with the level of the channel on its side, delayed by its distance from the sound', kind: 'measured', source: 'the left and right levels of that icon\'s own file, read sixty times a second; scripts/sounds.ts gives every hit a place or a sweep between the speakers. It is stereo placement inside each recording, not positioning by where an icon is on a page' },
-  { time: RIV_A + 3, text: `${ALL.length} icons`, kind: 'measured', source: `names().length in src/render.ts at ayanicons 0.1.10; all of them are in the five rows that stream past (${shownOnWall} more are shown on the walls)` },
+  { time: BADGE_END + 1, text: 'Spatial sound. Each light orbiting the headphones is drawn where its sound sits between left and right, on the front half of the ring; each ear cup glows with its own channel\'s level', kind: 'measured', source: 'the left and right levels of that icon\'s own file, read sixty times a second; scripts/sounds.ts gives every hit a place or a sweep between the speakers. It is stereo placement inside each recording, not positioning by where an icon is on a page' },
+  { time: RIV_SETTLE, text: `${ALL.length} icons`, kind: 'measured', source: `names().length in src/render.ts at ayanicons 0.1.10; all of them are in the five rows that stream past (${shownOnWall} more are shown on the walls)` },
   { time: END_A + 0.5, text: 'ayanicons, icons.ayangabryl.com', kind: 'quoted', source: 'the package name and the live site' },
-  { time: 0, text: 'No music and no voice', kind: 'measured', source: `cues.json: its ${cues.length} cues are icons\' own files from sound/ and the package\'s badge sounds, some cut short. Icons heard: ${[...heard].sort().join(', ')}` },
+  { time: 0, text: 'Score and icon sounds', kind: 'measured', source: `the score is generated with ElevenLabs music for this film (promo/sound.json); the ${cues.length} other cues are icons\' own files from sound/ and the package\'s badge sounds. Icons heard: ${[...heard].sort().join(', ')}` },
 ], null, 1));
 console.log(`trailer page written: ${shownOnWall} icons on the walls, ${ALL.length} in the rows, ${cues.length} sound cues from ${heard.size} icons`);

@@ -6,39 +6,39 @@
   "source": "renderSVG() from src/render.ts, the package's own drawing and keyframes, seeked frame by frame; nothing is redrawn for the film"
  },
  {
-  "time": 12.09,
+  "time": 10,
   "text": "Outline, Solid, Duotone, Glass",
   "kind": "quoted",
   "source": "VARIANTS in src/render.ts; Glass is shown without the web's blur layer, as in the SVG files"
  },
  {
-  "time": 16.09,
+  "time": 14.1,
   "text": "Badges: a count, a tick, a plus, 99+",
   "kind": "measured",
   "source": "renderSVG() with the badge option at ayanicons 0.1.10, with the package's own badge sounds placed 0.4s into the motion as src/sound.ts does"
  },
  {
-  "time": 20.09,
-  "text": "Spatial sound. A travelling icon is drawn where its sound sits between left and right, on the front of a ring around the listener; each point of the sphere lights with the level of the channel on its side, delayed by its distance from the sound",
+  "time": 19,
+  "text": "Spatial sound. Each light orbiting the headphones is drawn where its sound sits between left and right, on the front half of the ring; each ear cup glows with its own channel's level",
   "kind": "measured",
   "source": "the left and right levels of that icon's own file, read sixty times a second; scripts/sounds.ts gives every hit a place or a sweep between the speakers. It is stereo placement inside each recording, not positioning by where an icon is on a page"
  },
  {
-  "time": 28.689999999999998,
+  "time": 28,
   "text": "663 icons",
   "kind": "measured",
   "source": "names().length in src/render.ts at ayanicons 0.1.10; all of them are in the five rows that stream past (96 more are shown on the walls)"
  },
  {
-  "time": 30.189999999999998,
+  "time": 30.5,
   "text": "ayanicons, icons.ayangabryl.com",
   "kind": "quoted",
   "source": "the package name and the live site"
  },
  {
   "time": 0,
-  "text": "No music and no voice",
+  "text": "Score and icon sounds",
   "kind": "measured",
-  "source": "cues.json: its 33 cues are icons' own files from sound/ and the package's badge sounds, some cut short. Icons heard: alarm, bell, bird, burger, bus, butterfly, cake, camera, car, cart, coffee, gamepad, hammer, headphones, heart, mail, map, music, party, phone, planet, send-trail, share, signature, train, umbrella, user, wind"
+  "source": "the score is generated with ElevenLabs music for this film (promo/sound.json); the 34 other cues are icons' own files from sound/ and the package's badge sounds. Icons heard: bell, bird, burger, bus, butterfly, cake, camera, car, cart, gamepad, hammer, headphones, heart, ice-cream, mail, map, music, party, phone, pizza, planet, send, send-trail, share, signature, train, umbrella, user, wind"
  }
 ]

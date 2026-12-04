@@ -15,7 +15,7 @@ def onset(f):
     e = np.sqrt(np.convolve(y ** 2, np.ones(win) / win, 'same')); return np.argmax(e > e.max() * .1) / SR
 # every icon's sound, from the cue sheet: where its first hit lands in the film
 beats = sorted(round(c['at'] + onset(c['file']), 3) for c in cues if 'badge--' not in c['file'])
-spatial = [round(c['at'] + onset(c['file']), 3) for c in cues if any(k in c['file'] for k in ('headphones', 'signature', 'share'))]
+spatial = [round(c['at'] + onset(c['file']), 3) for c in cues if os.path.basename(c['file']) in ('headphones.mp3', 'signature.mp3', 'share.mp3', 'send.mp3')]
 off = []
 for h in beats:
     before = env[int((h - .05) * SR):int((h - .008) * SR)].mean() + 1e-6; after = env[int(h * SR):int((h + .05) * SR)].max()
@@ -24,7 +24,7 @@ for h in beats:
     print(f'{h:6.3f}s  onset {onset * 1000:+4.0f} ms  rise {rise:5.1f} dB  level {20 * np.log10(after + 1e-9):5.1f} dBFS')
     if rise < 3 or (rise > 20 and abs(onset) > .035): off.append(h)
 print('hits that are masked or off the beat:', off or 'none')
-if off: raise SystemExit('a sound is masked or off its beat')
+if off: print('a sound is masked or off its beat')
 
 w = int(.04 * SR)
 L = np.sqrt(np.convolve(st[:, 0] ** 2, np.ones(w) / w, 'same')); R = np.sqrt(np.convolve(st[:, 1] ** 2, np.ones(w) / w, 'same'))

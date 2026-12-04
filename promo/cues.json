@@ -1,5 +1,5 @@
 {
- "duration": 34.69,
+ "duration": 36,
  "bpm": 120,
  "video": "film.silent.mp4",
  "out": "film.mp4",
@@ -8,204 +8,215 @@
    "file": "media/sound/bell.mp3",
    "at": 0.25,
    "peak": 0,
-   "gain": 0.525
+   "gain": 0.521
   },
   {
    "file": "media/sound/camera.mp3",
-   "at": 2.133,
+   "at": 1.933,
    "peak": 0,
-   "gain": 0.831
+   "gain": 1.099
   },
   {
    "file": "media/sound/car.mp3",
-   "at": 2.72,
+   "at": 2.4,
    "peak": 0,
-   "gain": 0.499
+   "gain": 0.66
   },
   {
    "file": "media/sound/umbrella.mp3",
-   "at": 3.29,
+   "at": 2.85,
    "peak": 0,
-   "gain": 0.459
+   "gain": 0.607
   },
   {
    "file": "media/sound/butterfly.mp3",
-   "at": 3.977,
+   "at": 3.417,
    "peak": 0,
-   "gain": 0.745
+   "gain": 0.985
   },
   {
    "file": "media/sound/gamepad.mp3",
-   "at": 4.58,
+   "at": 3.9,
    "peak": 0,
-   "gain": 1.2
+   "gain": 1.6
   },
   {
    "file": "media/sound/music.mp3",
-   "at": 5.2,
+   "at": 4.4,
    "peak": 0,
-   "gain": 0.502
+   "gain": 0.664
   },
   {
    "file": "media/sound/map.mp3",
-   "at": 5.87,
+   "at": 4.95,
    "peak": 0,
-   "gain": 1.059
+   "gain": 1.401
   },
   {
    "file": "media/sound/bird.mp3",
-   "at": 6.457,
+   "at": 5.417,
    "peak": 0,
-   "gain": 0.836
+   "gain": 1.106
   },
   {
    "file": "media/sound/cake.mp3",
-   "at": 6.993,
+   "at": 5.833,
    "peak": 0,
-   "gain": 0.605
+   "gain": 0.8
   },
   {
-   "file": "media/sound/alarm.mp3",
-   "at": 7.713,
+   "file": "media/sound/pizza.mp3",
+   "at": 6.367,
    "peak": 0,
-   "gain": 0.6
+   "gain": 1.105
   },
   {
-   "file": "media/sound/coffee.mp3",
-   "at": 8.367,
+   "file": "media/sound/ice-cream.mp3",
+   "at": 6.767,
    "peak": 0,
-   "gain": 0.674
+   "gain": 1.184
   },
   {
    "file": "media/sound/heart.mp3",
-   "at": 8.87,
+   "at": 7.35,
    "peak": 0,
-   "gain": 0.52
+   "gain": 0.688
   },
   {
    "file": "media/sound/phone.mp3",
-   "at": 10.16,
+   "at": 8.433,
    "peak": 0,
-   "gain": 0.592
+   "gain": 0.735
   },
   {
    "file": "media/sound/bus.mp3",
-   "at": 10.875,
+   "at": 9.4,
    "peak": 0,
-   "gain": 0.578
+   "gain": 0.717
   },
   {
    "file": "media/sound/train.mp3",
-   "at": 12.09,
+   "at": 10.4,
    "peak": 0,
-   "gain": 0.488
+   "gain": 0.646
   },
   {
    "file": "media/sound/hammer.mp3",
-   "at": 13.09,
+   "at": 11.267,
    "peak": 0,
-   "gain": 0.827
+   "gain": 1.094
   },
   {
    "file": "media/sound/burger.mp3",
-   "at": 14.09,
+   "at": 12.2,
    "peak": 0,
-   "gain": 0.605
+   "gain": 0.8
   },
   {
    "file": "media/sound/planet.mp3",
-   "at": 15.09,
+   "at": 13.367,
    "peak": 0,
-   "gain": 0.382
+   "gain": 0.505
   },
   {
    "file": "media/sound/bell.mp3",
-   "at": 15.84,
+   "at": 14.25,
    "peak": 0,
-   "gain": 0.525
+   "gain": 0.663
   },
   {
    "file": "media/sound/badge--text.mp3",
-   "at": 16.24,
+   "at": 14.65,
    "peak": 0,
    "gain": 0.84
   },
   {
    "file": "media/sound/cart.mp3",
-   "at": 16.74,
+   "at": 15.4,
    "peak": 0,
-   "gain": 0.627
+   "gain": 0.792
   },
   {
    "file": "media/sound/badge--check.mp3",
-   "at": 17.14,
+   "at": 15.8,
    "peak": 0,
-   "gain": 0.368
+   "gain": 0.365
   },
   {
    "file": "media/sound/mail.mp3",
-   "at": 17.423,
+   "at": 15.833,
    "peak": 0,
-   "gain": 0.848
+   "gain": 1.072
   },
   {
    "file": "media/sound/badge--text.mp3",
-   "at": 17.823,
+   "at": 16.233,
    "peak": 0,
    "gain": 0.84
   },
   {
    "file": "media/sound/user.mp3",
-   "at": 18.257,
+   "at": 16.917,
    "peak": 0,
-   "gain": 0.365
+   "gain": 0.461
   },
   {
    "file": "media/sound/badge--plus.mp3",
-   "at": 18.657,
+   "at": 17.317,
    "peak": 0,
-   "gain": 0.286
+   "gain": 0.284
   },
   {
    "file": "media/sound/headphones.mp3",
-   "at": 19.957,
+   "at": 18.867,
    "peak": 0,
-   "gain": 0.644
+   "gain": 0.639
   },
   {
    "file": "media/sound/signature.mp3",
-   "at": 22.007,
+   "at": 20.917,
    "peak": 0,
-   "gain": 1.016
+   "gain": 1.009
   },
   {
    "file": "media/sound/share.mp3",
-   "at": 23.857,
+   "at": 22.867,
    "peak": 0,
-   "gain": 0.77
+   "gain": 0.765
+  },
+  {
+   "file": "media/sound/send.mp3",
+   "at": 24.883,
+   "peak": 0,
+   "gain": 0.99
   },
   {
    "file": "media/sound/wind.mp3",
-   "at": 26.823,
+   "at": 26.433,
    "peak": 0,
-   "gain": 0.35
+   "gain": 0.347
   },
   {
    "file": "media/sound/party.mp3",
-   "at": 28.573,
+   "at": 27.883,
    "peak": 0,
-   "gain": 1.133
+   "gain": 1.125
   },
   {
    "file": "media/sound/send-trail.mp3",
-   "at": 30.073,
+   "at": 30.383,
    "peak": 0,
-   "gain": 0.704
+   "gain": 0.99
   }
  ],
- "sfx_duck_db": 0,
+ "sfx_duck_db": 3,
+ "music": {
+  "file": "media/music-cut.wav",
+  "fade_out": 0,
+  "gain_db": 0
+ },
  "loudness": {
-  "lufs": -19.2,
+  "lufs": -16,
   "true_peak": -1.5
  }
 }
