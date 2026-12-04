@@ -19,7 +19,7 @@
  },
  {
   "time": 11.5,
-  "text": "Spatial sound. The dot shows where each sound sits between left and right, and each side of the frame glows with that side's level",
+  "text": "Spatial sound. A travelling icon is drawn where its sound sits between left and right, on the front of a ring around the listener; each side glows with that side's level",
   "kind": "measured",
   "source": "the left and right levels of that icon's own file, read sixty times a second; scripts/sounds.ts gives every hit a place or a sweep between the speakers. It is stereo placement inside each recording, not positioning by where an icon is on a page"
  },
@@ -39,6 +39,6 @@
   "time": 0,
   "text": "No music and no voice",
   "kind": "measured",
-  "source": "cues.json: its 105 cues are icons' own files from sound/ and the package's badge sounds, some cut short. Icons heard: ambulance, apple, balloon, beer, bell, bell-ring, bolt, brush, burger, bus, calendar, campfire, candle, car, cart, chat, cheese, coffee, coins, cpu, crown, dice, donut, fish, folder, funnel, gem, gift, gradient, hammer, heart-burst, helicopter, hot-air-balloon, key, leaf, lightbulb, loader, lock, log-in, mail, mail-dashed, merge, mouse, mushroom, palm-tree, party, pin-off, plane, planet, printer, progress-bar, rainbow, road, robot, sailboat, save, send-trail, share, shield, ship, shooting-star, signature, snowman, sticker, suitcase, sun, tags, taxi, text-color, toolbox, train, trophy, truck, tulip, tv, unlock, user, volcano, wallet, wine, world-clock, wrench"
+  "source": "cues.json: its 21 cues are icons' own files from sound/ and the package's badge sounds, some cut short. Icons heard: bell, burger, bus, cart, hammer, headphones, mail, party, phone, planet, send-trail, share, signature, train, user, wind"
  }
 ]

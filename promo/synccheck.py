@@ -8,7 +8,7 @@ raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', 'film.mp4', '-ac', '2', '-a
 st = np.frombuffer(raw, dtype=np.float32).reshape(-1, 2)
 x = st.mean(1)
 win = int(.005 * SR); env = np.sqrt(np.convolve(x ** 2, np.ones(win) / win, 'same'))
-beats = [.5] + [1 + .125 * i for i in range(8)] + [2, 2.75, 4, 5, 6, 7] + [8, 8.25, 8.5, 8.75, 9, 9.25, 9.5, 9.75, 10, 10.5] + [11.5, 12.5, 13.5, 14.5] + [18, 19.5, 19.75, 20, 20.25]
+beats = [.5, 2.14, 2.9, 4.11, 5.24, 6.31, 7.14, 8, 8.75, 9.5, 10.25, 11.6, 12.75, 13.9, 16.2, 18, 19.5]
 off = []
 for h in beats:
     before = env[int((h - .05) * SR):int((h - .008) * SR)].mean() + 1e-6; after = env[int(h * SR):int((h + .05) * SR)].max()
@@ -17,10 +17,11 @@ for h in beats:
     print(f'{h:6.3f}s  onset {onset * 1000:+4.0f} ms  rise {rise:5.1f} dB  level {20 * np.log10(after + 1e-9):5.1f} dBFS')
     if rise < 3 or (rise > 20 and abs(onset) > .035): off.append(h)
 print('hits that are masked or off the beat:', off or 'none')
+if off: raise SystemExit('a sound is masked or off its beat')
 
 w = int(.04 * SR)
 L = np.sqrt(np.convolve(st[:, 0] ** 2, np.ones(w) / w, 'same')); R = np.sqrt(np.convolve(st[:, 1] ** 2, np.ones(w) / w, 'same'))
-for a in (11.5, 12.5, 13.5, 14.5):
+for a in (11.6, 12.75, 13.9):
     seg = slice(int((a - .15) * SR), int((a + .75) * SR)); lv = (L + R)[seg]; m = lv > lv.max() * .15
     pan = ((R - L) / (R + L + 1e-9))[seg][m]; k = max(1, len(pan) // 5)
     print(f'spatial shot at {a}s: starts {pan[:k].mean():+.2f}, ends {pan[-k:].mean():+.2f} (left -1, right +1), travel {pan.max() - pan.min():.2f}')
