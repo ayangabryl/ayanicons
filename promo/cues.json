@@ -1,348 +1,726 @@
 {
- "duration": 20,
+ "duration": 24,
  "bpm": 120,
  "video": "film.silent.mp4",
  "out": "film.mp4",
  "sfx": [
   {
-   "file": "media/sound/send-trail.mp3",
-   "at": 0.383,
+   "file": "media/sound/bell.mp3",
+   "at": 0.25,
    "peak": 0,
    "gain": 0.7
   },
   {
-   "file": "media/sound/heart-burst.mp3",
-   "at": 1.35,
+   "file": "media/sound/tick-trophy-110.wav",
+   "at": 1,
    "peak": 0,
-   "gain": 0.7
+   "fade": 0.003,
+   "gain": 0.2
   },
   {
-   "file": "media/sound/bell-ring.mp3",
+   "file": "media/sound/tick-gift-110.wav",
+   "at": 1.125,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.21200000000000002
+  },
+  {
+   "file": "media/sound/tick-car-110.wav",
+   "at": 1.25,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.224
+  },
+  {
+   "file": "media/sound/tick-lightbulb-110.wav",
+   "at": 1.375,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.23600000000000002
+  },
+  {
+   "file": "media/sound/tick-fish-110.wav",
+   "at": 1.5,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.248
+  },
+  {
+   "file": "media/sound/tick-plane-110.wav",
+   "at": 1.625,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.26
+  },
+  {
+   "file": "media/sound/tick-sun-110.wav",
+   "at": 1.75,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.272
+  },
+  {
+   "file": "media/sound/tick-coffee-110.wav",
+   "at": 1.875,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.28400000000000003
+  },
+  {
+   "file": "media/sound/tick-chat-90.wav",
+   "at": 2,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.2
+  },
+  {
+   "file": "media/sound/tick-robot-90.wav",
+   "at": 2.0625,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.22
+  },
+  {
+   "file": "media/sound/tick-wallet-90.wav",
+   "at": 2.125,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.24000000000000002
+  },
+  {
+   "file": "media/sound/tick-folder-90.wav",
+   "at": 2.1875,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.26
+  },
+  {
+   "file": "media/sound/tick-brush-90.wav",
    "at": 2.25,
    "peak": 0,
-   "gain": 0.5
+   "fade": 0.003,
+   "gain": 0.28
   },
   {
-   "file": "media/sound/coins.mp3",
-   "at": 3.383,
+   "file": "media/sound/tick-cpu-90.wav",
+   "at": 2.3125,
    "peak": 0,
-   "gain": 0.7
+   "fade": 0.003,
+   "gain": 0.30000000000000004
   },
   {
-   "file": "media/sound/gift.mp3",
-   "at": 4.367,
+   "file": "media/sound/tick-bus-90.wav",
+   "at": 2.75,
    "peak": 0,
-   "gain": 0.62,
-   "length": 0.47
+   "fade": 0.003,
+   "gain": 0.2
   },
   {
-   "file": "media/sound/gift.mp3",
-   "at": 4.867,
+   "file": "media/sound/tick-hot-air-balloon-90.wav",
+   "at": 2.8125,
    "peak": 0,
-   "gain": 0.62,
-   "length": 0.47
+   "fade": 0.003,
+   "gain": 0.22
   },
   {
-   "file": "media/sound/gift.mp3",
-   "at": 5.367,
+   "file": "media/sound/tick-key-90.wav",
+   "at": 2.875,
    "peak": 0,
-   "gain": 0.62,
-   "length": 0.47
+   "fade": 0.003,
+   "gain": 0.24000000000000002
   },
   {
-   "file": "media/sound/gift.mp3",
-   "at": 5.867,
+   "file": "media/sound/tick-burger-90.wav",
+   "at": 2.9375,
    "peak": 0,
-   "gain": 0.62,
-   "length": 0.47
+   "fade": 0.003,
+   "gain": 0.26
   },
   {
-   "file": "media/sound/trash.mp3",
-   "at": 6.417,
+   "file": "media/sound/tick-apple-90.wav",
+   "at": 3,
    "peak": 0,
-   "gain": 0.62,
-   "length": 0.47
+   "fade": 0.003,
+   "gain": 0.28
   },
   {
-   "file": "media/sound/trash.mp3",
-   "at": 6.917,
+   "file": "media/sound/tick-snowman-90.wav",
+   "at": 3.0625,
    "peak": 0,
-   "gain": 0.62,
-   "length": 0.47
+   "fade": 0.003,
+   "gain": 0.30000000000000004
   },
   {
-   "file": "media/sound/trash.mp3",
-   "at": 7.417,
+   "file": "media/sound/tick-train-90.wav",
+   "at": 4,
    "peak": 0,
-   "gain": 0.62,
-   "length": 0.47
+   "fade": 0.003,
+   "gain": 0.2
   },
   {
-   "file": "media/sound/trash.mp3",
-   "at": 7.917,
+   "file": "media/sound/tick-wrench-90.wav",
+   "at": 4.0625,
    "peak": 0,
-   "gain": 0.62,
-   "length": 0.47
+   "fade": 0.003,
+   "gain": 0.21400000000000002
+  },
+  {
+   "file": "media/sound/tick-wine-90.wav",
+   "at": 4.125,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.228
+  },
+  {
+   "file": "media/sound/tick-volcano-90.wav",
+   "at": 4.1875,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.24200000000000002
+  },
+  {
+   "file": "media/sound/tick-helicopter-90.wav",
+   "at": 4.25,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.256
+  },
+  {
+   "file": "media/sound/tick-shield-90.wav",
+   "at": 4.3125,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.27
+  },
+  {
+   "file": "media/sound/tick-candle-90.wav",
+   "at": 4.375,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.28400000000000003
+  },
+  {
+   "file": "media/sound/tick-tulip-90.wav",
+   "at": 4.4375,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.29800000000000004
+  },
+  {
+   "file": "media/sound/tick-hammer-90.wav",
+   "at": 5,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.2
+  },
+  {
+   "file": "media/sound/tick-donut-90.wav",
+   "at": 5.0625,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.21400000000000002
+  },
+  {
+   "file": "media/sound/tick-snowman-90.wav",
+   "at": 5.125,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.228
+  },
+  {
+   "file": "media/sound/tick-taxi-90.wav",
+   "at": 5.1875,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.24200000000000002
+  },
+  {
+   "file": "media/sound/tick-lock-90.wav",
+   "at": 5.25,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.256
+  },
+  {
+   "file": "media/sound/tick-apple-90.wav",
+   "at": 5.3125,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.27
+  },
+  {
+   "file": "media/sound/tick-mushroom-90.wav",
+   "at": 5.375,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.28400000000000003
+  },
+  {
+   "file": "media/sound/tick-suitcase-90.wav",
+   "at": 5.4375,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.29800000000000004
+  },
+  {
+   "file": "media/sound/tick-burger-90.wav",
+   "at": 6,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.2
+  },
+  {
+   "file": "media/sound/tick-rainbow-90.wav",
+   "at": 6.0625,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.21400000000000002
+  },
+  {
+   "file": "media/sound/tick-ship-90.wav",
+   "at": 6.125,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.228
+  },
+  {
+   "file": "media/sound/tick-key-90.wav",
+   "at": 6.1875,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.24200000000000002
+  },
+  {
+   "file": "media/sound/tick-cheese-90.wav",
+   "at": 6.25,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.256
+  },
+  {
+   "file": "media/sound/tick-campfire-90.wav",
+   "at": 6.3125,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.27
+  },
+  {
+   "file": "media/sound/tick-hot-air-balloon-90.wav",
+   "at": 6.375,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.28400000000000003
+  },
+  {
+   "file": "media/sound/tick-gem-90.wav",
+   "at": 6.4375,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.29800000000000004
+  },
+  {
+   "file": "media/sound/tick-planet-90.wav",
+   "at": 7,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.2
+  },
+  {
+   "file": "media/sound/tick-bus-90.wav",
+   "at": 7.0625,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.21400000000000002
+  },
+  {
+   "file": "media/sound/tick-toolbox-90.wav",
+   "at": 7.125,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.228
+  },
+  {
+   "file": "media/sound/tick-beer-90.wav",
+   "at": 7.1875,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.24200000000000002
+  },
+  {
+   "file": "media/sound/tick-palm-tree-90.wav",
+   "at": 7.25,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.256
+  },
+  {
+   "file": "media/sound/tick-sailboat-90.wav",
+   "at": 7.3125,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.27
+  },
+  {
+   "file": "media/sound/tick-crown-90.wav",
+   "at": 7.375,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.28400000000000003
+  },
+  {
+   "file": "media/sound/tick-dice-90.wav",
+   "at": 7.4375,
+   "peak": 0,
+   "fade": 0.003,
+   "gain": 0.29800000000000004
+  },
+  {
+   "file": "media/sound/bell.mp3",
+   "at": 7.75,
+   "peak": 0,
+   "gain": 0.55,
+   "length": 0.5
+  },
+  {
+   "file": "media/sound/badge--text.mp3",
+   "at": 8.15,
+   "peak": 0,
+   "gain": 0.42
+  },
+  {
+   "file": "media/sound/calendar.mp3",
+   "at": 8.183,
+   "peak": 0,
+   "gain": 0.55,
+   "length": 0.5
+  },
+  {
+   "file": "media/sound/cart.mp3",
+   "at": 8.4,
+   "peak": 0,
+   "gain": 0.55,
+   "length": 0.5
+  },
+  {
+   "file": "media/sound/badge--dot.mp3",
+   "at": 8.583,
+   "peak": 0,
+   "gain": 0.42
+  },
+  {
+   "file": "media/sound/folder.mp3",
+   "at": 8.617,
+   "peak": 0,
+   "gain": 0.55,
+   "length": 0.5
+  },
+  {
+   "file": "media/sound/bell.mp3",
+   "at": 8.75,
+   "peak": 0,
+   "gain": 0.55,
+   "length": 0.5
+  },
+  {
+   "file": "media/sound/badge--check.mp3",
+   "at": 8.8,
+   "peak": 0,
+   "gain": 0.42
+  },
+  {
+   "file": "media/sound/badge--x.mp3",
+   "at": 9.017,
+   "peak": 0,
+   "gain": 0.42
+  },
+  {
+   "file": "media/sound/badge--text.mp3",
+   "at": 9.15,
+   "peak": 0,
+   "gain": 0.42
+  },
+  {
+   "file": "media/sound/chat.mp3",
+   "at": 9.183,
+   "peak": 0,
+   "gain": 0.55,
+   "length": 0.5
+  },
+  {
+   "file": "media/sound/user.mp3",
+   "at": 9.417,
+   "peak": 0,
+   "gain": 0.55,
+   "length": 0.5
+  },
+  {
+   "file": "media/sound/badge--text.mp3",
+   "at": 9.583,
+   "peak": 0,
+   "gain": 0.42
+  },
+  {
+   "file": "media/sound/shield.mp3",
+   "at": 9.65,
+   "peak": 0,
+   "gain": 0.55,
+   "length": 0.5
+  },
+  {
+   "file": "media/sound/bell.mp3",
+   "at": 9.75,
+   "peak": 0,
+   "gain": 0.55,
+   "length": 0.5
+  },
+  {
+   "file": "media/sound/badge--plus.mp3",
+   "at": 9.817,
+   "peak": 0,
+   "gain": 0.42
+  },
+  {
+   "file": "media/sound/badge--alert.mp3",
+   "at": 10.05,
+   "peak": 0,
+   "gain": 0.42
+  },
+  {
+   "file": "media/sound/badge--text.mp3",
+   "at": 10.15,
+   "peak": 0,
+   "gain": 0.42
+  },
+  {
+   "file": "media/sound/mail.mp3",
+   "at": 10.333,
+   "peak": 0,
+   "gain": 0.55,
+   "length": 0.5
+  },
+  {
+   "file": "media/sound/badge--text.mp3",
+   "at": 10.733,
+   "peak": 0,
+   "gain": 0.42
   },
   {
    "file": "media/sound/shooting-star.mp3",
-   "at": 8.9,
+   "at": 11.4,
    "peak": 0,
    "gain": 0.8
   },
   {
    "file": "media/sound/truck.mp3",
-   "at": 9.917,
+   "at": 12.417,
    "peak": 0,
    "gain": 0.8
   },
   {
    "file": "media/sound/signature.mp3",
-   "at": 10.917,
+   "at": 13.417,
    "peak": 0,
    "gain": 0.8
   },
   {
    "file": "media/sound/share.mp3",
-   "at": 11.867,
+   "at": 14.367,
    "peak": 0,
    "gain": 0.8
   },
   {
-   "file": "media/sound/tick-camera-120.wav",
-   "at": 13,
+   "file": "media/sound/tick-log-in-70.wav",
+   "at": 15.5715,
    "peak": 0,
-   "fade": 0.004,
-   "gain": 0.34
+   "fade": 0.003,
+   "gain": 0.2089147212390869
   },
   {
-   "file": "media/sound/tick-hammer-120.wav",
-   "at": 13.125,
+   "file": "media/sound/tick-merge-70.wav",
+   "at": 15.7201,
    "peak": 0,
-   "fade": 0.004,
-   "gain": 0.34
+   "fade": 0.003,
+   "gain": 0.22129905580021886
   },
   {
-   "file": "media/sound/tick-dice-120.wav",
-   "at": 13.25,
+   "file": "media/sound/tick-save-70.wav",
+   "at": 15.8243,
    "peak": 0,
-   "fade": 0.004,
-   "gain": 0.34
+   "fade": 0.003,
+   "gain": 0.22886570096306183
   },
   {
-   "file": "media/sound/tick-wine-120.wav",
-   "at": 13.375,
+   "file": "media/sound/tick-unlock-70.wav",
+   "at": 15.9072,
    "peak": 0,
-   "fade": 0.004,
-   "gain": 0.34
+   "fade": 0.003,
+   "gain": 0.23415074452094106
   },
   {
-   "file": "media/sound/tick-bolt-120.wav",
-   "at": 13.5,
+   "file": "media/sound/tick-pin-off-70.wav",
+   "at": 15.9773,
    "peak": 0,
-   "fade": 0.004,
-   "gain": 0.34
+   "fade": 0.003,
+   "gain": 0.23806772895846035
   },
   {
-   "file": "media/sound/tick-tooth-120.wav",
-   "at": 13.625,
+   "file": "media/sound/tick-loader-70.wav",
+   "at": 16.0385,
    "peak": 0,
-   "fade": 0.004,
-   "gain": 0.34
+   "fade": 0.003,
+   "gain": 0.24106239602074092
   },
   {
-   "file": "media/sound/tick-coin-120.wav",
-   "at": 13.75,
+   "file": "media/sound/tick-progress-bar-70.wav",
+   "at": 16.0933,
    "peak": 0,
-   "fade": 0.004,
-   "gain": 0.34
+   "fade": 0.003,
+   "gain": 0.24338937390063542
   },
   {
-   "file": "media/sound/tick-lock-120.wav",
-   "at": 13.875,
+   "file": "media/sound/tick-text-color-70.wav",
+   "at": 16.1431,
    "peak": 0,
-   "fade": 0.004,
-   "gain": 0.34
+   "fade": 0.003,
+   "gain": 0.24520921994619557
   },
   {
-   "file": "media/sound/tick-lock-70.wav",
-   "at": 14,
+   "file": "media/sound/tick-bolt-70.wav",
+   "at": 16.1888,
    "peak": 0,
-   "fade": 0.004,
-   "gain": 0.14
+   "fade": 0.003,
+   "gain": 0.24663032363336426
   },
   {
-   "file": "media/sound/tick-lock-70.wav",
-   "at": 14.0625,
+   "file": "media/sound/tick-mail-dashed-70.wav",
+   "at": 16.2711,
    "peak": 0,
-   "fade": 0.004,
-   "gain": 0.148
+   "fade": 0.003,
+   "gain": 0.24856384980626492
   },
   {
-   "file": "media/sound/tick-arrow-right-70.wav",
-   "at": 14.125,
+   "file": "media/sound/tick-sticker-70.wav",
+   "at": 16.3439,
    "peak": 0,
-   "fade": 0.004,
-   "gain": 0.156
+   "fade": 0.003,
+   "gain": 0.2496002164799952
   },
   {
-   "file": "media/sound/tick-arrow-left-70.wav",
-   "at": 14.1875,
+   "file": "media/sound/tick-printer-70.wav",
+   "at": 16.4095,
    "peak": 0,
-   "fade": 0.004,
-   "gain": 0.164
+   "fade": 0.003,
+   "gain": 0.24998542218597042
   },
   {
-   "file": "media/sound/tick-arrow-down-70.wav",
-   "at": 14.25,
+   "file": "media/sound/tick-gradient-70.wav",
+   "at": 16.4725,
    "peak": 0,
-   "fade": 0.004,
-   "gain": 0.172
+   "fade": 0.003,
+   "gain": 0.24986274667789346
   },
   {
-   "file": "media/sound/tick-chevron-down-70.wav",
-   "at": 14.3125,
+   "file": "media/sound/tick-funnel-70.wav",
+   "at": 16.5415,
    "peak": 0,
-   "fade": 0.004,
-   "gain": 0.18
+   "fade": 0.003,
+   "gain": 0.24917617095843608
   },
   {
-   "file": "media/sound/tick-sort-70.wav",
-   "at": 14.375,
+   "file": "media/sound/tick-tags-70.wav",
+   "at": 16.6187,
    "peak": 0,
-   "fade": 0.004,
-   "gain": 0.188
+   "fade": 0.003,
+   "gain": 0.24772961797911397
   },
   {
-   "file": "media/sound/tick-refresh-70.wav",
-   "at": 14.4375,
+   "file": "media/sound/tick-world-clock-70.wav",
+   "at": 16.7069,
    "peak": 0,
-   "fade": 0.004,
-   "gain": 0.196
+   "fade": 0.003,
+   "gain": 0.24520922003567092
   },
   {
-   "file": "media/sound/tick-arrow-down-left-70.wav",
-   "at": 14.5,
+   "file": "media/sound/tick-road-70.wav",
+   "at": 16.7567,
    "peak": 0,
-   "fade": 0.004,
-   "gain": 0.204
+   "fade": 0.003,
+   "gain": 0.24338937400524888
   },
   {
-   "file": "media/sound/tick-shuffle-70.wav",
-   "at": 14.5625,
+   "file": "media/sound/tick-ambulance-70.wav",
+   "at": 16.8115,
    "peak": 0,
-   "fade": 0.004,
-   "gain": 0.212
+   "fade": 0.003,
+   "gain": 0.24106239614164704
   },
   {
-   "file": "media/sound/tick-close-70.wav",
-   "at": 14.625,
+   "file": "media/sound/tick-mouse-70.wav",
+   "at": 16.8727,
    "peak": 0,
-   "fade": 0.004,
-   "gain": 0.22
+   "fade": 0.003,
+   "gain": 0.2380677290970621
   },
   {
-   "file": "media/sound/tick-upload-70.wav",
-   "at": 14.6875,
+   "file": "media/sound/tick-tv-70.wav",
+   "at": 16.9428,
    "peak": 0,
-   "fade": 0.004,
-   "gain": 0.228
+   "fade": 0.003,
+   "gain": 0.23415074467900807
   },
   {
-   "file": "media/sound/tick-toggle-70.wav",
-   "at": 14.75,
+   "file": "media/sound/tick-leaf-70.wav",
+   "at": 17.0257,
    "peak": 0,
-   "fade": 0.004,
-   "gain": 0.236
+   "fade": 0.003,
+   "gain": 0.22886570114295202
   },
   {
-   "file": "media/sound/tick-swipe-70.wav",
-   "at": 14.8125,
+   "file": "media/sound/tick-tulip-70.wav",
+   "at": 17.1299,
    "peak": 0,
-   "fade": 0.004,
-   "gain": 0.244
+   "fade": 0.003,
+   "gain": 0.22129905600537075
   },
   {
-   "file": "media/sound/tick-tabs-70.wav",
-   "at": 14.875,
+   "file": "media/sound/tick-balloon-70.wav",
+   "at": 17.2785,
    "peak": 0,
-   "fade": 0.004,
-   "gain": 0.252
-  },
-  {
-   "file": "media/sound/tick-indent-70.wav",
-   "at": 14.9375,
-   "peak": 0,
-   "fade": 0.004,
-   "gain": 0.26
-  },
-  {
-   "file": "media/sound/tick-award-70.wav",
-   "at": 15,
-   "peak": 0,
-   "fade": 0.004,
-   "gain": 0.268
-  },
-  {
-   "file": "media/sound/tick-video-message-dashed-70.wav",
-   "at": 15.0625,
-   "peak": 0,
-   "fade": 0.004,
-   "gain": 0.276
-  },
-  {
-   "file": "media/sound/tick-phone-forward-70.wav",
-   "at": 15.125,
-   "peak": 0,
-   "fade": 0.004,
-   "gain": 0.284
-  },
-  {
-   "file": "media/sound/tick-folder-user-70.wav",
-   "at": 15.1875,
-   "peak": 0,
-   "fade": 0.004,
-   "gain": 0.292
-  },
-  {
-   "file": "media/sound/tick-braces-70.wav",
-   "at": 15.25,
-   "peak": 0,
-   "fade": 0.004,
-   "gain": 0.3
+   "fade": 0.003,
+   "gain": 0.208914721475502
   },
   {
    "file": "media/sound/party.mp3",
-   "at": 15.383,
+   "at": 17.883,
    "peak": 0,
-   "gain": 0.8
+   "gain": 0.75
   },
   {
    "file": "media/sound/tick-send-trail-220.wav",
-   "at": 16.5,
+   "at": 19.5,
    "peak": 0,
-   "fade": 0.004,
+   "fade": 0.003,
    "gain": 0.4
   },
   {
    "file": "media/sound/tick-heart-burst-220.wav",
-   "at": 16.75,
+   "at": 19.75,
    "peak": 0,
-   "fade": 0.004,
+   "fade": 0.003,
    "gain": 0.4
   },
   {
    "file": "media/sound/tick-bell-ring-220.wav",
-   "at": 17,
+   "at": 20,
    "peak": 0,
-   "fade": 0.004,
+   "fade": 0.003,
    "gain": 0.4
   },
   {
    "file": "media/sound/tick-coins-220.wav",
-   "at": 17.25,
+   "at": 20.25,
    "peak": 0,
-   "fade": 0.004,
+   "fade": 0.003,
    "gain": 0.4
   }
  ],

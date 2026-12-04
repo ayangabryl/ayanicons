@@ -1,42 +1,36 @@
 [
  {
   "time": 0.5,
-  "text": "Send. Like. Ring. Pay.",
-  "kind": "copy",
-  "source": "the four verbs of the headline of icons.ayangabryl.com (web/src/components/Hero.astro)"
- },
- {
-  "time": 0.5,
   "text": "Each icon moves as shown",
   "kind": "measured",
   "source": "renderSVG() from src/render.ts, the package's own drawing and keyframes, seeked frame by frame; nothing is redrawn for the film"
  },
  {
-  "time": 0.5,
-  "text": "The disc behind each icon swells with its sound",
-  "kind": "measured",
-  "source": "the level of that icon's own file in sound/, read sixty times a second by promo/build.ts"
- },
- {
-  "time": 4.5,
-  "text": "Outline. Solid. Duotone. Glass.",
+  "time": 4,
+  "text": "Outline, Solid, Duotone, Glass",
   "kind": "quoted",
   "source": "VARIANTS in src/render.ts; Glass is shown without the web's blur layer, as in the SVG files"
  },
  {
-  "time": 9,
-  "text": "Spatial sound. The dot shows where each sound sits between left and right",
+  "time": 8,
+  "text": "Badges: a count, a tick, a plus, 99+",
   "kind": "measured",
-  "source": "the left and right balance of that icon's own file, read sixty times a second; scripts/sounds.ts gives every hit a place or a sweep between the speakers, and 148 icons' scores carry a sweep. It is stereo placement inside each recording, not positioning by where an icon is on a page"
+  "source": "renderSVG() with the badge option at ayanicons 0.1.10, with the package's own badge sounds placed 0.4s into the motion as src/sound.ts does"
  },
  {
-  "time": 15.5,
-  "text": "663",
+  "time": 11.5,
+  "text": "Spatial sound. The dot shows where each sound sits between left and right, and each side of the frame glows with that side's level",
   "kind": "measured",
-  "source": "names().length in src/render.ts at ayanicons 0.1.10; every one passes through the slot, in the set's order after eight chosen to open and with the party popper kept for last"
+  "source": "the left and right levels of that icon's own file, read sixty times a second; scripts/sounds.ts gives every hit a place or a sweep between the speakers. It is stereo placement inside each recording, not positioning by where an icon is on a page"
  },
  {
-  "time": 16.5,
+  "time": 18,
+  "text": "663 icons",
+  "kind": "measured",
+  "source": "names().length in src/render.ts at ayanicons 0.1.10; all of them are in the five rows that stream past (96 more are shown on the walls)"
+ },
+ {
+  "time": 19.5,
   "text": "ayanicons, icons.ayangabryl.com",
   "kind": "quoted",
   "source": "the package name and the live site"
@@ -45,6 +39,6 @@
   "time": 0,
   "text": "No music and no voice",
   "kind": "measured",
-  "source": "cues.json: its 50 cues are these icons' own files from sound/, some cut short: arrow-down, arrow-down-left, arrow-left, arrow-right, award, bell-ring, bolt, braces, camera, chevron-down, close, coin, coins, dice, folder-user, gift, hammer, heart-burst, indent, lock, party, phone-forward, refresh, send-trail, share, shooting-star, shuffle, signature, sort, swipe, tabs, toggle, tooth, trash, truck, upload, video-message-dashed, wine"
+  "source": "cues.json: its 105 cues are icons' own files from sound/ and the package's badge sounds, some cut short. Icons heard: ambulance, apple, balloon, beer, bell, bell-ring, bolt, brush, burger, bus, calendar, campfire, candle, car, cart, chat, cheese, coffee, coins, cpu, crown, dice, donut, fish, folder, funnel, gem, gift, gradient, hammer, heart-burst, helicopter, hot-air-balloon, key, leaf, lightbulb, loader, lock, log-in, mail, mail-dashed, merge, mouse, mushroom, palm-tree, party, pin-off, plane, planet, printer, progress-bar, rainbow, road, robot, sailboat, save, send-trail, share, shield, ship, shooting-star, signature, snowman, sticker, suitcase, sun, tags, taxi, text-color, toolbox, train, trophy, truck, tulip, tv, unlock, user, volcano, wallet, wine, world-clock, wrench"
  }
 ]

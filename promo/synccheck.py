@@ -8,7 +8,7 @@ raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', 'film.mp4', '-ac', '2', '-a
 st = np.frombuffer(raw, dtype=np.float32).reshape(-1, 2)
 x = st.mean(1)
 win = int(.005 * SR); env = np.sqrt(np.convolve(x ** 2, np.ones(win) / win, 'same'))
-beats = [.5, 1.5, 2.5, 3.5] + [4.5 + .5 * i for i in range(8)] + [9, 10, 11, 12] + [13 + .125 * i for i in range(8)] + [15.5, 16.5, 16.75, 17, 17.25]
+beats = [.5] + [1 + .125 * i for i in range(8)] + [2, 2.75, 4, 5, 6, 7] + [8, 8.25, 8.5, 8.75, 9, 9.25, 9.5, 9.75, 10, 10.5] + [11.5, 12.5, 13.5, 14.5] + [18, 19.5, 19.75, 20, 20.25]
 off = []
 for h in beats:
     before = env[int((h - .05) * SR):int((h - .008) * SR)].mean() + 1e-6; after = env[int(h * SR):int((h + .05) * SR)].max()
@@ -20,7 +20,7 @@ print('hits that are masked or off the beat:', off or 'none')
 
 w = int(.04 * SR)
 L = np.sqrt(np.convolve(st[:, 0] ** 2, np.ones(w) / w, 'same')); R = np.sqrt(np.convolve(st[:, 1] ** 2, np.ones(w) / w, 'same'))
-for a in (9, 10, 11, 12):
+for a in (11.5, 12.5, 13.5, 14.5):
     seg = slice(int((a - .15) * SR), int((a + .75) * SR)); lv = (L + R)[seg]; m = lv > lv.max() * .15
     pan = ((R - L) / (R + L + 1e-9))[seg][m]; k = max(1, len(pan) // 5)
     print(f'spatial shot at {a}s: starts {pan[:k].mean():+.2f}, ends {pan[-k:].mean():+.2f} (left -1, right +1), travel {pan.max() - pan.min():.2f}')
