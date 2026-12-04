@@ -13,8 +13,8 @@ const state = { variant: 'outline' as IconVariant, trigger: 'hover' as Trigger, 
 const ownColours = (v: IconVariant) => v === 'duotone' || v === 'glass';
 const label = (v: string) => (v === 'color' ? 'Colour' : v[0].toUpperCase() + v.slice(1));
 // glass gets its real blur layer under it, as the package's components draw it
-const draw = (n: string, id: string, o: { variant?: IconVariant; ready?: boolean; title?: string } = {}) => {
-  const opts = { variant: o.variant ?? state.variant, color: state.color || undefined, animate: o.ready || state.trigger !== 'none' ? 'ready' as const : 'none' as const, id, title: o.title };
+const draw = (n: string, id: string, o: { variant?: IconVariant; ready?: boolean; still?: boolean; title?: string } = {}) => {
+  const opts = { variant: o.variant ?? state.variant, color: state.color || undefined, animate: !o.still && (o.ready || state.trigger !== 'none') ? 'ready' as const : 'none' as const, id, title: o.title };
   const glass = opts.variant === 'glass';
   return (glass ? backdropHTML(n, opts) : '') + renderSVG(n, { ...opts, backdrop: glass });
 };
@@ -29,26 +29,45 @@ const announce = (t: string) => { announcer.textContent = ''; requestAnimationFr
 
 // ---------- Grid ----------
 let grid: HTMLUListElement;
-let gridOffs: (() => void)[] = [];
 let query = '';
 
-// With hundreds of icons, sounds are made ready for the ones on screen and near it, not the whole set at once
+// With hundreds of icons, only the ones on screen and near it carry their motion (its keyframes and listeners) and
+// have their sounds made ready; the rest are drawn still, or not yet drawn. Every style rule on the page is checked
+// on every hover, so 663 icons' worth of keyframes made each hover and each change of style slow.
 const near = new Set<string>();
+const live = new Map<Element, () => void>();
+const still = (n: string) => draw(n, `g-${n}`, { still: true });
+function wake(b: HTMLElement) {
+  if (live.has(b)) return;
+  const ic = $('.ic', b), n = b.dataset.name!;
+  ic.innerHTML = draw(n, `g-${n}`);
+  live.set(b, animate(ic, state.trigger, b));
+}
+function rest(b: HTMLElement) {
+  const off = live.get(b);
+  if (!off) return;
+  off();
+  live.delete(b);
+  $('.ic', b).innerHTML = still(b.dataset.name!);
+}
 const watcher = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver((es) => {
   for (const e of es) {
-    const n = (e.target as HTMLElement).dataset.name!;
-    if (!e.isIntersecting) { near.delete(n); continue; }
+    const b = e.target as HTMLElement, n = b.dataset.name!;
+    if (!e.isIntersecting) { near.delete(n); rest(b); continue; }
     near.add(n);
+    wake(b);
     if (soundOn) void preloadSound([n]);
   }
-}, { rootMargin: '600px 0px' });
+}, { rootMargin: '500px 0px' });
 
 function wireGrid() {
-  gridOffs.forEach((f) => f());
-  gridOffs = $$('.cell', grid).map((b) => animate($('.ic', b), state.trigger, b));
+  live.forEach((off) => off());
+  live.clear();
   watcher?.disconnect();
   near.clear();
-  $$('.cell', grid).forEach((b) => watcher?.observe(b));
+  const cells = $$('.cell', grid);
+  if (!watcher) { cells.forEach(wake); return; }
+  cells.forEach((b) => watcher.observe(b));
 }
 
 function filter() {
@@ -66,7 +85,8 @@ function filter() {
 }
 
 function drawGrid(wave: boolean) {
-  grid.innerHTML = names().map((n) => `<li><button type="button" class="cell" data-name="${n}"><span class="ic" aria-hidden="true">${draw(n, `g-${n}`)}</span><span class="nm">${n}</span></button></li>`).join('');
+  // drawn empty: each icon is drawn as it comes near the screen
+  grid.innerHTML = names().map((n) => `<li><button type="button" class="cell" data-name="${n}"><span class="ic" aria-hidden="true"></span><span class="nm">${n}</span></button></li>`).join('');
   filter();
   wireGrid();
   if (!wave || reduce()) return;

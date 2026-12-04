@@ -94,6 +94,7 @@ button { -webkit-user-select: none; user-select: none; }
 .search kbd { display: grid; place-items: center; width: 26px; height: 26px; border-radius: var(--r-sm); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink-3); font-size: var(--t-14); }
 .search:focus-within kbd { opacity: 0; }
 
+.grid > li { content-visibility: auto; contain-intrinsic-size: auto 132px; }
 .grid { list-style: none; margin-top: var(--s-6); padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--s-1); }
 .cell { scroll-margin: var(--s-32) 0 var(--s-6); width: 100%; display: grid; justify-items: center; gap: var(--s-3); padding: var(--s-6) var(--s-2) var(--s-4); border-radius: var(--r-md); transition: background-color var(--d-short) var(--ease); }
 .cell .ic { width: 40px; height: 40px; transition: scale var(--d-short) var(--ease); }

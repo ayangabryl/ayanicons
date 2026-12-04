@@ -37,7 +37,7 @@ import { all, count, variants, styleLabel, swatches, triggers } from '../lib/con
   <p class="sr-only" aria-live="polite"><span data-count>{count}</span> <span data-noun>icons</span></p>
   <ul class="grid" data-grid>
     {all.map((n) => (
-      <li><button type="button" class="cell" data-name={n}><span class="ic" aria-hidden="true" set:html={renderSVG(n, { animate: 'ready', id: `g-${n}` })} /><span class="nm">{n}</span></button></li>
+      <li><button type="button" class="cell" data-name={n}><span class="ic" aria-hidden="true" set:html={renderSVG(n, { animate: 'none', id: `g-${n}` })} /><span class="nm">{n}</span></button></li>
     ))}
   </ul>
   <div class="empty" data-empty hidden>
