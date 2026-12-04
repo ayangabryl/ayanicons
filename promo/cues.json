@@ -1,5 +1,5 @@
 {
- "duration": 24,
+ "duration": 34.69,
  "bpm": 120,
  "video": "film.silent.mp4",
  "out": "film.mp4",
@@ -8,127 +8,199 @@
    "file": "media/sound/bell.mp3",
    "at": 0.25,
    "peak": 0,
-   "gain": 0.545
+   "gain": 0.525
   },
   {
-   "file": "media/sound/phone.mp3",
-   "at": 2.07,
+   "file": "media/sound/camera.mp3",
+   "at": 2.133,
    "peak": 0,
-   "gain": 0.615
+   "gain": 0.831
   },
   {
-   "file": "media/sound/bus.mp3",
-   "at": 2.785,
+   "file": "media/sound/car.mp3",
+   "at": 2.72,
+   "peak": 0,
+   "gain": 0.499
+  },
+  {
+   "file": "media/sound/umbrella.mp3",
+   "at": 3.29,
+   "peak": 0,
+   "gain": 0.459
+  },
+  {
+   "file": "media/sound/butterfly.mp3",
+   "at": 3.977,
+   "peak": 0,
+   "gain": 0.745
+  },
+  {
+   "file": "media/sound/gamepad.mp3",
+   "at": 4.58,
+   "peak": 0,
+   "gain": 1.2
+  },
+  {
+   "file": "media/sound/music.mp3",
+   "at": 5.2,
+   "peak": 0,
+   "gain": 0.502
+  },
+  {
+   "file": "media/sound/map.mp3",
+   "at": 5.87,
+   "peak": 0,
+   "gain": 1.059
+  },
+  {
+   "file": "media/sound/bird.mp3",
+   "at": 6.457,
+   "peak": 0,
+   "gain": 0.836
+  },
+  {
+   "file": "media/sound/cake.mp3",
+   "at": 6.993,
+   "peak": 0,
+   "gain": 0.605
+  },
+  {
+   "file": "media/sound/alarm.mp3",
+   "at": 7.713,
    "peak": 0,
    "gain": 0.6
   },
   {
-   "file": "media/sound/train.mp3",
-   "at": 4,
+   "file": "media/sound/coffee.mp3",
+   "at": 8.367,
    "peak": 0,
-   "gain": 0.507
+   "gain": 0.674
+  },
+  {
+   "file": "media/sound/heart.mp3",
+   "at": 8.87,
+   "peak": 0,
+   "gain": 0.52
+  },
+  {
+   "file": "media/sound/phone.mp3",
+   "at": 10.16,
+   "peak": 0,
+   "gain": 0.592
+  },
+  {
+   "file": "media/sound/bus.mp3",
+   "at": 10.875,
+   "peak": 0,
+   "gain": 0.578
+  },
+  {
+   "file": "media/sound/train.mp3",
+   "at": 12.09,
+   "peak": 0,
+   "gain": 0.488
   },
   {
    "file": "media/sound/hammer.mp3",
-   "at": 5,
+   "at": 13.09,
    "peak": 0,
-   "gain": 0.858
+   "gain": 0.827
   },
   {
    "file": "media/sound/burger.mp3",
-   "at": 6,
+   "at": 14.09,
    "peak": 0,
-   "gain": 0.627
+   "gain": 0.605
   },
   {
    "file": "media/sound/planet.mp3",
-   "at": 7,
+   "at": 15.09,
    "peak": 0,
-   "gain": 0.396
+   "gain": 0.382
   },
   {
    "file": "media/sound/bell.mp3",
-   "at": 7.75,
+   "at": 15.84,
    "peak": 0,
-   "gain": 0.545
+   "gain": 0.525
   },
   {
    "file": "media/sound/badge--text.mp3",
-   "at": 8.15,
+   "at": 16.24,
    "peak": 0,
    "gain": 0.84
   },
   {
    "file": "media/sound/cart.mp3",
-   "at": 8.65,
+   "at": 16.74,
    "peak": 0,
-   "gain": 0.651
+   "gain": 0.627
   },
   {
    "file": "media/sound/badge--check.mp3",
-   "at": 9.05,
+   "at": 17.14,
    "peak": 0,
-   "gain": 0.382
+   "gain": 0.368
   },
   {
    "file": "media/sound/mail.mp3",
-   "at": 9.333,
+   "at": 17.423,
    "peak": 0,
-   "gain": 0.881
+   "gain": 0.848
   },
   {
    "file": "media/sound/badge--text.mp3",
-   "at": 9.733,
+   "at": 17.823,
    "peak": 0,
    "gain": 0.84
   },
   {
    "file": "media/sound/user.mp3",
-   "at": 10.167,
+   "at": 18.257,
    "peak": 0,
-   "gain": 0.378
+   "gain": 0.365
   },
   {
    "file": "media/sound/badge--plus.mp3",
-   "at": 10.567,
+   "at": 18.657,
    "peak": 0,
-   "gain": 0.297
+   "gain": 0.286
   },
   {
    "file": "media/sound/headphones.mp3",
-   "at": 11.467,
+   "at": 19.957,
    "peak": 0,
-   "gain": 0.627
+   "gain": 0.644
   },
   {
    "file": "media/sound/signature.mp3",
-   "at": 12.667,
+   "at": 22.007,
    "peak": 0,
-   "gain": 0.993
+   "gain": 1.016
   },
   {
    "file": "media/sound/share.mp3",
-   "at": 13.767,
+   "at": 23.857,
    "peak": 0,
-   "gain": 0.752
+   "gain": 0.77
   },
   {
    "file": "media/sound/wind.mp3",
-   "at": 16.133,
+   "at": 26.823,
    "peak": 0,
-   "gain": 0.363
+   "gain": 0.35
   },
   {
    "file": "media/sound/party.mp3",
-   "at": 17.883,
+   "at": 28.573,
    "peak": 0,
-   "gain": 1.176
+   "gain": 1.133
   },
   {
    "file": "media/sound/send-trail.mp3",
-   "at": 19.383,
+   "at": 30.073,
    "peak": 0,
-   "gain": 0.731
+   "gain": 0.704
   }
  ],
  "sfx_duck_db": 0,

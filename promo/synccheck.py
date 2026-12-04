@@ -8,7 +8,14 @@ raw = subprocess.run(['ffmpeg', '-v', 'error', '-i', 'film.mp4', '-ac', '2', '-a
 st = np.frombuffer(raw, dtype=np.float32).reshape(-1, 2)
 x = st.mean(1)
 win = int(.005 * SR); env = np.sqrt(np.convolve(x ** 2, np.ones(win) / win, 'same'))
-beats = [.5, 2.14, 2.9, 4.11, 5.24, 6.31, 7.14, 8, 8.75, 9.5, 10.25, 11.6, 12.75, 13.9, 16.2, 18, 19.5]
+import json
+cues = json.load(open('cues.json'))['sfx']
+def onset(f):
+    y = np.frombuffer(subprocess.run(['ffmpeg', '-v', 'error', '-i', f, '-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True).stdout, dtype=np.float32)
+    e = np.sqrt(np.convolve(y ** 2, np.ones(win) / win, 'same')); return np.argmax(e > e.max() * .1) / SR
+# every icon's sound, from the cue sheet: where its first hit lands in the film
+beats = sorted(round(c['at'] + onset(c['file']), 3) for c in cues if 'badge--' not in c['file'])
+spatial = [round(c['at'] + onset(c['file']), 3) for c in cues if any(k in c['file'] for k in ('headphones', 'signature', 'share'))]
 off = []
 for h in beats:
     before = env[int((h - .05) * SR):int((h - .008) * SR)].mean() + 1e-6; after = env[int(h * SR):int((h + .05) * SR)].max()
@@ -21,7 +28,7 @@ if off: raise SystemExit('a sound is masked or off its beat')
 
 w = int(.04 * SR)
 L = np.sqrt(np.convolve(st[:, 0] ** 2, np.ones(w) / w, 'same')); R = np.sqrt(np.convolve(st[:, 1] ** 2, np.ones(w) / w, 'same'))
-for a in (11.6, 12.75, 13.9):
+for a in spatial:
     seg = slice(int((a - .15) * SR), int((a + .75) * SR)); lv = (L + R)[seg]; m = lv > lv.max() * .15
     pan = ((R - L) / (R + L + 1e-9))[seg][m]; k = max(1, len(pan) // 5)
     print(f'spatial shot at {a}s: starts {pan[:k].mean():+.2f}, ends {pan[-k:].mean():+.2f} (left -1, right +1), travel {pan.max() - pan.min():.2f}')

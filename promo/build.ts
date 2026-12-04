@@ -1,5 +1,5 @@
 // Builds the trailer's page, cue sheet and truth ledger from the icon set itself.
-// Fourth cut: walls of icons at a readable size, the four styles sweeping across a wall, badges in use, spatial sound,
+// Fifth cut: walls of icons at a readable size, the four styles sweeping across a wall, badges in use, spatial sound,
 // all 663 streaming past, the name; the last frame is the first. The only soundtrack is the icons' own recordings,
 // each one whole and alone, so every sound can be heard: no two overlap, except a badge on its own icon.
 // Run from the repo root: npx tsx promo/build.ts
@@ -77,7 +77,12 @@ const inst = (name: string, o: RenderOptions, win: Win[], plays: number[], enter
   const svg = renderSVG(name, { ...o, animate: 'ready', id }).replaceAll(`ay-${name}-`, `ay-${id}-`).replace('class="ay ', 'class="ay ay-play ');
   return `<span class="ic" data-w="${win.map(([a, b]) => `${a.toFixed(3)}-${b.toFixed(3)}`).join(';')}" data-p="${plays.map((p) => p.toFixed(3)).join(',')}" data-e="${enter}"${extra}>${svg}</span>`;
 };
-const FILM = 24, LOOP = 22.6;
+// ---------- when each part begins: every sound in it is heard whole, one after another ----------
+const TOUR = known(['camera', 'car', 'umbrella', 'butterfly', 'gamepad', 'music', 'map', 'bird', 'cake', 'alarm', 'coffee', 'heart']);
+const TOUR_A = 2.2, STEP = 0.62, TOUR_B = TOUR_A + TOUR.length * STEP;
+const F1 = TOUR_B + 0.45;                 // the wall turns over
+const WALL_END = F1 + 5.9, BADGE_END = WALL_END + 3.1, SP_END = BADGE_END + 6.6, RIV_A = SP_END, END_A = RIV_A + 4;
+const FILM = +(END_A + 5).toFixed(3), LOOP = END_A + 3.6;
 
 // ---------- 0 to 7.9s: the wall. One icon close up, then thirty-two; the wall turns over twice; then the four styles sweep across it ----------
 const COLS = 8, ROWS = 4, CELL = 240;
@@ -87,19 +92,21 @@ const PAGES = [
   known(['train', 'bus', 'ship', 'taxi', 'helicopter', 'sailboat', 'hot-air-balloon', 'suitcase', 'hammer', 'wrench', 'toolbox', 'key', 'lock', 'shield', 'crown', 'gem', 'burger', 'donut', 'wine', 'beer', 'cheese', 'apple', 'candle', 'dice', 'planet', 'rainbow', 'snowman', 'volcano', 'palm-tree', 'campfire', 'mushroom', 'tulip']),
 ];
 const HERO = 11, HC = HERO % COLS, HR = Math.floor(HERO / COLS);   // the bell: the film opens and ends close on it
-const WALL_END = 7.9;
-const flip = (k: number, c: number, r: number) => [2.0, 2.75][k] + (c + r) * 0.035;
-const sweep = (k: number, c: number) => 4 + k + c * 0.0625;   // outline, solid, duotone, glass: a column every thirty-second note
+const flip = (k: number, c: number, r: number) => [F1, F1 + 0.75][k] + (c + r) * 0.035;
+const sweep = (k: number, c: number) => F1 + 2 + k + c * 0.0625;   // outline, solid, duotone, glass: a column every thirty-second note
 const heroStart = sound(PAGES[0][HERO], 0.5, 0.55);
 // the rest of the first wall plays outward from the bell as the camera pulls back
 const ring = PAGES[0].map((_, i) => i).filter((i) => i !== HERO).sort((a, b) => Math.hypot(a % COLS - HC, Math.floor(a / COLS) - HR) - Math.hypot(b % COLS - HC, Math.floor(b / COLS) - HR));
 const rippleAt = (i: number) => 1.0 + ring.indexOf(i) * (1 / 31);
+// then, one at a time, a dozen of them play again and are heard, crossing the wall from left to right
+const tourHit = new Map(TOUR.map((name, j) => [PAGES[0].indexOf(name), TOUR_A + j * STEP]));
+const tourStart = new Map([...tourHit].map(([i, hit]) => [i, sound(PAGES[0][i], hit, 0.6)]));
 const cells: string[] = [];
 for (let i = 0; i < COLS * ROWS; i++) {
   const c = i % COLS, r = Math.floor(i / COLS), f1 = flip(0, c, r), f2 = flip(1, c, r), [o, s, d, g] = [0, 1, 2, 3].map((k) => sweep(k, c));
   const [a, b, x] = PAGES.map((p) => p[i]);
-  cells.push(`<div class="cell" style="left:${c * CELL}px;top:${r * CELL}px">`
-    + inst(a, { variant: 'color' }, [[0, f1], [LOOP, FILM + 1]], [i === HERO ? heroStart : rippleAt(i)])
+  cells.push(`<div class="cell" style="left:${c * CELL}px;top:${r * CELL}px"${tourHit.has(i) ? ` data-hit="${tourHit.get(i)!.toFixed(3)}"` : ''}>`
+    + inst(a, { variant: 'color' }, [[0, f1], [LOOP, FILM + 1]], [i === HERO ? heroStart : rippleAt(i), ...(tourStart.has(i) ? [tourStart.get(i)!] : [])])
     + inst(b, { variant: 'color' }, [[f1, f2]], [f1], 'roll')
     + inst(x, { variant: 'color' }, [[f2, o], [s, d]], [f2, s], 'roll')
     + inst(x, { variant: 'outline', color: INK }, [[o, s]], [o], 'pop')
@@ -113,8 +120,7 @@ for (let i = 0; i < COLS * ROWS; i++) {
 const wallHTML = `<section class="scene" id="wall" data-a="0" data-b="${WALL_END}"><div class="win"><div class="grid" style="transform-origin:${(HC + 0.5) * CELL}px ${(HR + 0.5) * CELL}px">${cells.join('')}</div></div></section>`;
 
 // ---------- 7.9 to 11s: badges. Eight icons in use; four already carry one, and a badge arrives on each of the others in turn, heard ----------
-const BADGES: [string, string | number, number | null][] = [['bell', 1, 8.0], ['calendar', 'dot', null], ['cart', 'check', 8.75], ['folder', 'x', null], ['chat', 'new', null], ['mail', '99+', 9.5], ['shield', 'alert', null], ['user', 'plus', 10.25]];
-const BADGE_END = 11;
+const BADGES: [string, string | number, number | null][] = [['bell', 1, WALL_END + 0.1], ['calendar', 'dot', null], ['cart', 'check', WALL_END + 0.85], ['folder', 'x', null], ['chat', 'new', null], ['mail', '99+', WALL_END + 1.6], ['shield', 'alert', null], ['user', 'plus', WALL_END + 2.35]];
 const badgeCols = BADGES.map(([name, mark, hit], k) => {
   const pos = `left:${220 + (k % 4) * 400}px;top:${k < 4 ? 110 : 500}px`;
   if (hit === null) return `<div class="big b" style="${pos}">${inst(name, { variant: 'color', badge: mark, badgeColor: 'own' }, [[WALL_END, BADGE_END]], [])}</div>`;
@@ -127,30 +133,22 @@ const badgeCols = BADGES.map(([name, mark, hit], k) => {
 });
 const badgeHTML = `<section class="scene" id="badges" data-a="${WALL_END}" data-b="${BADGE_END}">${badgeCols.join('')}</section>`;
 
-// ---------- 11 to 15s, in the dark: a listener inside a sphere of rings. The headphones' own clicks land in one ear, then the other;
-// then two recordings travel around the listener, each drawn where its sound sits between left and right ----------
-const LISTENER = 'headphones', TRAVELLERS = known(['signature', 'share']), SP_END = 15;
-const SPH = { cx: 960, cy: 520, rx: 600, ry: 200, R: 400 };
-const lStart = sound(LISTENER, 11.6, 0.75);
+// ---------- in the dark: a listener inside a sphere of points. The headphones' own clicks land in one ear, then the other;
+// then two recordings travel round the front of the listener. Each point lights with the level that has reached it from the sound,
+// travelling outward, the left points with the left channel and the right points with the right ----------
+const LISTENER = 'headphones', TRAVELLERS = known(['signature', 'share']);
+const SPH = { cx: 960, cy: 490, R: 400, orbit: 450, below: 150, D: 1900, v: 2200 };
+const lStart = sound(LISTENER, BADGE_END + 1.0, 0.8);
 measure(LISTENER);
-const travel = TRAVELLERS.map((name, k) => { const start = sound(name, [12.75, 13.9][k], 0.8); measure(name); return { name, start }; });
+const travel = TRAVELLERS.map((name, k) => { const start = sound(name, BADGE_END + [3.0, 4.9][k], 0.85); measure(name); return { name, start }; });
 const spatialHTML = `<section class="scene dark" id="spatial" data-a="${BADGE_END}" data-b="${SP_END}">
-<div class="glow l"></div><div class="glow r"></div>
-<svg class="sphere" viewBox="0 0 1920 1080" width="1920" height="1080">
- <g class="mer">${Array.from({ length: 6 }, () => `<ellipse cx="${SPH.cx}" cy="${SPH.cy}" rx="1" ry="${SPH.R}"/>`).join('')}</g>
- <g class="lat">${[-0.62, 0.62].map((v) => `<ellipse cx="${SPH.cx}" cy="${SPH.cy - SPH.R * v}" rx="${SPH.rx * Math.sqrt(1 - v * v)}" ry="${SPH.ry * Math.sqrt(1 - v * v)}"/>`).join('')}</g>
- <path class="eq back" d="M${SPH.cx - SPH.rx} ${SPH.cy}A${SPH.rx} ${SPH.ry} 0 0 1 ${SPH.cx + SPH.rx} ${SPH.cy}"/>
-</svg>
+<canvas id="dots" width="1920" height="1080"></canvas>
 <div class="listener" data-fx="${LISTENER}" data-start="${lStart}" data-c="${colour(LISTENER)}">${inst(LISTENER, { variant: 'color' }, [[BADGE_END, SP_END]], [lStart])}</div>
-<svg class="sphere" viewBox="0 0 1920 1080" width="1920" height="1080">
- <path class="eq front" d="M${SPH.cx - SPH.rx} ${SPH.cy}A${SPH.rx} ${SPH.ry} 0 0 0 ${SPH.cx + SPH.rx} ${SPH.cy}"/>
- ${travel.map(({ name }) => `<g class="tw" style="color:${colour(name)}"><polyline class="trail" points=""/>${[0, 1, 2].map(() => '<circle class="wave" r="0"/>').join('')}</g>`).join('')}
-</svg>
 ${travel.map(({ name, start }) => `<div class="tr" data-fx="${name}" data-start="${start}" data-c="${colour(name)}">${inst(name, { variant: 'color' }, [[BADGE_END, SP_END]], [start])}</div>`).join('')}
 </section>`;
 
 // ---------- 15 to 19.6s: all of them. Five rows stream past in turn directions and settle; the count runs up with them ----------
-const PER = Math.ceil(ALL.length / 5), PITCH = 190, STRIP = PER * PITCH, TRAVEL = (PER - 10) * PITCH, RIV_A = SP_END, RIV_SETTLE = 18, RIV_B = 19.6;
+const PER = Math.ceil(ALL.length / 5), PITCH = 190, STRIP = PER * PITCH, TRAVEL = (PER - 10) * PITCH, RIV_SETTLE = RIV_A + 3, RIV_B = RIV_A + 4.6;
 const LAND = 'party';
 const pool = ALL.filter((x) => x !== LAND);
 const rowsOf = [0, 1, 2, 3, 4].map((r) => Array.from({ length: PER }, (_, i) => pool[(r * PER + i) % pool.length]));
@@ -165,17 +163,17 @@ const rows = rowsOf.map((list, r) => `<div class="river" data-r="${r}" style="to
   return still ? `<span class="rv" style="left:${x}px">${inst(name, { variant: 'color' }, [[RIV_A, RIV_B + 0.1]], [start])}</span>` : `<span class="rv" style="left:${x}px">${renderSVG(name, { variant: 'color', id: `r${r}_${i}` })}</span>`;
 }).join('') + `</div>`);
 // the rush is heard once, as wind, where the rows are fastest
-sound('wind', 16.2, 0.5);
+sound('wind', RIV_A + 1.2, 0.5);
 const riverHTML = `<section class="scene" id="rivers" data-a="${RIV_A}" data-b="${RIV_B}"><div class="win2">${rows.join('')}</div></section>`;
 
 // ---------- 19 to 22.9s: the name, with the four icons of the site's headline; then back to the bell ----------
-const END_A = 19, flourish = known(['send-trail', 'heart-burst', 'bell-ring', 'coins']);
-const encore = flourish.map((name, i) => { const hit = 19.5 + i * 0.25; if (i === 0) sound(name, hit, 0.6); return `<span class="e" data-hit="${hit}">${inst(name, { variant: 'color' }, [[END_A, FILM]], [hit - first(name)])}</span>`; });
+const flourish = known(['send-trail', 'heart-burst', 'bell-ring', 'coins']);
+const encore = flourish.map((name, i) => { const hit = END_A + 0.5 + i * 0.25; if (i === 0) sound(name, hit, 0.6); return `<span class="e" data-hit="${hit}">${inst(name, { variant: 'color' }, [[END_A, FILM]], [hit - first(name)])}</span>`; });
 const mark = (s: number) => `<svg viewBox="0 0 48 48" width="${s}" height="${s}"><rect width="48" height="48" rx="12" fill="${BLUE}"/><g fill="none" stroke="#fff" stroke-width="5.4" stroke-linecap="round"><circle cx="21.6" cy="24" r="8.7"/><path d="M33.2 15.4V32.6"/></g></svg>`;
 const endHTML = `<section class="scene clear" id="end" data-a="${END_A}" data-b="${LOOP + 0.35}"><div class="in"><div class="again">${encore.join('')}</div><div class="brand">${mark(170)}<span>ayanicons</span></div><p class="url">icons.ayangabryl.com</p></div></section>`;
 
 // the caption under the picture: what is being shown, in a word or two
-const CAPS: [number, string][] = [[0, ''], [4, 'Outline'], [5, 'Solid'], [6, 'Duotone'], [7, 'Glass'], [WALL_END, 'Badges'], [BADGE_END, 'Spatial sound'], [RIV_A, '<b id="num">0</b> icons'], [END_A, '']];
+const CAPS: [number, string][] = [[0, ''], [F1 + 2, 'Outline'], [F1 + 3, 'Solid'], [F1 + 4, 'Duotone'], [F1 + 5, 'Glass'], [WALL_END, 'Badges'], [BADGE_END, 'Spatial sound'], [RIV_A, '<b id="num">0</b> icons'], [END_A, '']];
 
 const css = `
 @font-face{font-family:Inter;src:url(media/inter.woff2) format('woff2');font-weight:100 900}
@@ -199,18 +197,9 @@ body{font-family:Inter,system-ui,sans-serif;font-weight:500;font-feature-setting
 .big{position:absolute;top:290px;width:320px;height:320px}
 .big.b{width:280px;height:280px}
 .dark .big{top:200px}
-.glow{position:absolute;top:${SPH.cy - 300}px;width:600px;height:600px;border-radius:50%;opacity:0;background:radial-gradient(closest-side,color-mix(in srgb,currentColor 70%,transparent),color-mix(in srgb,currentColor 18%,transparent) 50%,transparent);mix-blend-mode:screen}
-.glow.l{left:${SPH.cx - SPH.rx - 300}px}
-.glow.r{left:${SPH.cx + SPH.rx - 300}px}
-.sphere{position:absolute;inset:0;fill:none;overflow:visible}
-.sphere .mer ellipse,.sphere .lat ellipse{stroke:rgba(255,255,255,.075);stroke-width:2}
-.sphere .eq{stroke-width:3;stroke-linecap:round}
-.sphere .eq.back{stroke:rgba(255,255,255,.14)}
-.sphere .eq.front{stroke:rgba(255,255,255,.32)}
-.sphere .trail{stroke:currentColor;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
-.sphere .wave{stroke:currentColor;stroke-width:4}
-.listener{position:absolute;left:${SPH.cx - 150}px;top:${SPH.cy - 215}px;width:300px;height:300px}
-.tr{position:absolute;left:0;top:0;width:190px;height:190px;opacity:0}
+#dots{position:absolute;inset:0;width:1920px;height:1080px}
+.listener{position:absolute;left:${SPH.cx - 120}px;top:${SPH.cy - 120}px;width:240px;height:240px}
+.tr{position:absolute;left:0;top:0;width:150px;height:150px;opacity:0;transform-origin:75px 75px}
 .win2{position:absolute;left:0;top:0;width:1920px;height:960px;overflow:hidden}
 .river{position:absolute;left:0;height:150px}
 .rv{position:absolute;top:0;width:150px;height:150px}
@@ -237,7 +226,7 @@ const js = `
 const FILM = {duration: ${FILM}, width: 1920, height: 1080, bpm: 120};
 window.__film = FILM;
 const LEN = ${LEN}, LOOP = ${LOOP}, CAPS = ${JSON.stringify(CAPS)}, FX = ${JSON.stringify(FX)};
-const RIV_A = ${RIV_A}, RIV_SETTLE = ${RIV_SETTLE}, TRAVEL = ${TRAVEL}, TOTAL = ${ALL.length}, END_A = ${END_A}, NIGHT_A = ${BADGE_END}, NIGHT_B = ${SP_END};
+const TOUR_A = ${TOUR_A}, TOUR_B = ${TOUR_B}, STEP = ${STEP}, RIV_A = ${RIV_A}, RIV_SETTLE = ${RIV_SETTLE}, TRAVEL = ${TRAVEL}, TOTAL = ${ALL.length}, END_A = ${END_A}, NIGHT_A = ${BADGE_END}, NIGHT_B = ${SP_END};
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x));
 const prog = (t, a, b) => clamp((t - a) / (b - a));
@@ -250,11 +239,56 @@ const ICONS = $$('.ic').map(el => ({ el, svg: el.firstElementChild, scene: SC.ge
 const grid = $('#wall .grid'), wall = SC.get($('#wall'));
 const cap = $('#cap'), bug = $('#bug');
 const SPH = ${JSON.stringify(SPH)};
-const glowL = $('#spatial .glow.l'), glowR = $('#spatial .glow.r'), mer = $$('#spatial .mer ellipse'), sphere = $$('#spatial .sphere');
 const LIS = { fx: $('#spatial .listener').dataset.fx, start: +$('#spatial .listener').dataset.start, c: $('#spatial .listener').dataset.c };
-const TR = $$('#spatial .tr').map((el, k) => ({ el, fx: el.dataset.fx, start: +el.dataset.start, c: el.dataset.c, trail: $$('#spatial .tw')[k].querySelector('.trail'), waves: $$('#spatial .tw')[k].querySelectorAll('.wave') }));
-/** Where a sound at balance p (left -1, right 1) sits on the front of the ring around the listener, and how near it is. */
-const onRing = p => { const a = p * Math.PI / 2; return { x: SPH.cx + SPH.rx * Math.sin(a), y: SPH.cy + SPH.ry * Math.cos(a), near: Math.cos(a) }; };
+const TR = $$('#spatial .tr').map(el => ({ el, fx: el.dataset.fx, start: +el.dataset.start, c: el.dataset.c }));
+const TOURC = $$('#wall .cell[data-hit]').map(el => ({ el, hit: +el.dataset.hit })), CELLS = $$('#wall .cell');
+const cv = $('#dots'), g2 = cv.getContext('2d');
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+for (const s of [LIS, ...TR]) s.rgb = rgb(s.c);
+/** Points spread evenly over a sphere. */
+const PTS = Array.from({ length: 2400 }, (_, i) => { const y = 1 - 2 * (i + .5) / 2400, r = Math.sqrt(1 - y * y), a = i * Math.PI * (3 - Math.sqrt(5)); return [Math.cos(a) * r * SPH.R, y * SPH.R, Math.sin(a) * r * SPH.R]; });
+/** Where a sound at balance p sits: the listener's own clicks at its ears; a travelling sound on the front of a ring below and around it. */
+const place = (s, p) => s === LIS ? [p * 135, 0, 0] : [SPH.orbit * Math.sin(p * Math.PI / 2), SPH.below, SPH.orbit * Math.cos(p * Math.PI / 2)];
+const proj = ([x, y, z]) => { const k = SPH.D / (SPH.D - z); return [SPH.cx + x * k, SPH.cy + y * k, k]; };
+function dots(t) {
+  g2.clearRect(0, 0, 1920, 1080);
+  const turn = (t - NIGHT_A) * .2, tilt = -.38, ct = Math.cos(turn), st = Math.sin(turn), cx = Math.cos(tilt), sx = Math.sin(tilt);
+  const fade = E.out(prog(t, NIGHT_A, NIGHT_A + .5)) * (1 - E.in(prog(t, NIGHT_B - .35, NIGHT_B)));
+  // where each sound is, and how loud it has been, a frame at a time
+  const src = [];
+  for (const s of [LIS, ...TR]) { const f = FX[s.fx], i = Math.floor((t - s.start) * 60); if (i < -30 || i > f.l.length + 90) continue; src.push({ s, f, at: place(s, at(f.pan, i)) }); }
+  const list = PTS.map(([x, y, z]) => { const x1 = x * ct + z * st, z1 = -x * st + z * ct, y1 = y * cx - z1 * sx, z2 = y * sx + z1 * cx; return [x1, y1, z2]; }).sort((a, b) => a[2] - b[2]);
+  for (const q of list) {
+    const [px, py, k] = proj(q), depth = (q[2] / SPH.R + 1) / 2, u = clamp((q[0] / SPH.R + 1) / 2);
+    let lit = 0, R = 0, G = 0, B = 0;
+    for (const { s, f, at: o } of src) {
+      const d = Math.hypot(q[0] - o[0], q[1] - o[1], q[2] - o[2]), i = Math.floor((t - d / SPH.v - s.start) * 60);
+      if (i < 0 || i >= f.l.length) continue;
+      const lv = 2.2 * (at(f.l, i) * (1 - u) + at(f.r, i) * u) ** 1.5 / (1 + (d / 380) ** 2);
+      lit += lv; R += lv * s.rgb[0]; G += lv * s.rgb[1]; B += lv * s.rgb[2];
+    }
+    const a = (.12 + .4 * depth + Math.min(1, lit) * .6) * fade;
+    const w = Math.min(1, lit * 1.6), cr = lit ? R / lit : 225, cg = lit ? G / lit : 232, cb = lit ? B / lit : 255;
+    g2.fillStyle = 'rgba(' + Math.round(225 + (cr - 225) * w) + ',' + Math.round(232 + (cg - 232) * w) + ',' + Math.round(255 + (cb - 255) * w) + ',' + a.toFixed(3) + ')';
+    g2.beginPath(); g2.arc(px, py, (1.9 + 2.4 * Math.min(1, lit)) * k, 0, 6.2832); g2.fill();
+  }
+  // each travelling sound: its icon where the sound is, a soft light under it, and the path it has taken
+  for (const s of TR) {
+    const f = FX[s.fx], i = Math.floor((t - s.start) * 60), n = f.pan.length;
+    const vis = E.out(prog(t, s.start - .5, s.start - .1)) * (1 - E.in(prog(t, s.start + n / 60 + .1, s.start + n / 60 + .5))) * fade;
+    const [x, y, k] = proj(place(s, at(f.pan, i))), lv = i >= 0 && i < n ? Math.max(f.l[i], f.r[i]) : 0;
+    s.el.style.opacity = vis.toFixed(3);
+    s.el.style.transform = 'translate(' + (x - 75).toFixed(1) + 'px,' + (y - 75).toFixed(1) + 'px) scale(' + (k * .95).toFixed(3) + ')';
+    if (vis > 0) {
+      const gr = g2.createRadialGradient(x, y, 0, x, y, 120 * k);
+      gr.addColorStop(0, 'rgba(' + s.rgb.join(',') + ',' + (.1 + .3 * lv) * vis + ')'); gr.addColorStop(1, 'rgba(' + s.rgb.join(',') + ',0)');
+      g2.fillStyle = gr; g2.beginPath(); g2.arc(x, y, 120 * k, 0, 6.2832); g2.fill();
+      g2.strokeStyle = 'rgba(' + s.rgb.join(',') + ',' + (.55 * vis) + ')'; g2.lineWidth = 3; g2.lineCap = 'round'; g2.beginPath();
+      for (let j = 0; j <= Math.min(Math.max(i, 0), n - 1); j++) { const [a, b] = proj(place(s, f.pan[j])); j ? g2.lineTo(a, b) : g2.moveTo(a, b); }
+      g2.stroke();
+    }
+  }
+}
 const rivers = $$('.river').map(el => ({ el, r: +el.dataset.r })), blur = $('#hbv');
 const endIn = $('#end .in'), again = $$('#end .e').map(el => ({ el, hit: +el.dataset.hit })), brand = $('#end .brand'), url = $('#end .url');
 const at = (a, i) => a[Math.max(0, Math.min(a.length - 1, i))] || 0;
@@ -291,24 +325,17 @@ function render(t) {
   cap.style.transform = 'scale(' + (1 + .1 * (1 - E.out5(prog(t, CAPS[ci][0], CAPS[ci][0] + .35)))) + ')';
   bug.style.opacity = t >= END_A ? 1 - prog(t, END_A, END_A + .3) : prog(t, 1.5, 1.9);
 
-  // spatial sound: the sphere turns slowly; each side glows with that side's level; a travelling sound is drawn where it sits
-  if (t >= NIGHT_A && t < NIGHT_B) {
-    const fade = E.out(prog(t, NIGHT_A, NIGHT_A + .45));
-    for (const g of sphere) g.style.opacity = fade;
-    mer.forEach((m, k) => m.setAttribute('rx', Math.abs(SPH.rx * Math.sin(k * Math.PI / 6 + (t - NIGHT_A) * .32)).toFixed(1)));
-    let l = 0, r = 0, c = null;
-    for (const s of [LIS, ...TR]) { const i = Math.floor((t - s.start) * 60), f = FX[s.fx]; if (i >= 0 && i < f.l.length) { l = Math.max(l, f.l[i]); r = Math.max(r, f.r[i]); c = s.c; } }
-    if (c) glowL.style.color = glowR.style.color = c;
-    glowL.style.opacity = (.9 * l ** 1.5).toFixed(3); glowR.style.opacity = (.9 * r ** 1.5).toFixed(3);
-    for (const s of TR) {
-      const f = FX[s.fx], i = Math.floor((t - s.start) * 60), n = f.pan.length;
-      const vis = E.out(prog(t, s.start - .45, s.start - .1)) * (1 - E.in(prog(t, s.start + n / 60 + .15, s.start + n / 60 + .55)));
-      const here = onRing(at(f.pan, i)), lv = i >= 0 && i < n ? Math.max(f.l[i], f.r[i]) : 0;
-      s.el.style.opacity = vis.toFixed(3);
-      s.el.style.transform = 'translate(' + (here.x - 95).toFixed(1) + 'px,' + (here.y - 95).toFixed(1) + 'px) scale(' + (.78 + .3 * here.near).toFixed(3) + ')';
-      const pts = []; for (let k = 0; k <= Math.min(i, n - 1); k++) { const q = onRing(f.pan[k]); pts.push(q.x.toFixed(1) + ',' + q.y.toFixed(1)); }
-      s.trail.setAttribute('points', pts.join(' ')); s.trail.style.opacity = (.75 * vis).toFixed(3);
-      s.waves.forEach((w, k) => { const ph = ((t - s.start) * 1.8 + k / 3) % 1; w.setAttribute('cx', here.x.toFixed(1)); w.setAttribute('cy', here.y.toFixed(1)); w.setAttribute('r', (110 + 190 * ph).toFixed(1)); w.style.opacity = (vis * lv * (1 - ph) * .7).toFixed(3); });
+  if (t >= NIGHT_A && t < NIGHT_B) dots(t);
+
+  // the tour: the rest of the wall steps back while each icon in turn plays and is heard
+  if (wall.on) {
+    const dim = E.out(prog(t, TOUR_A - .4, TOUR_A - .1)) * (1 - E.out(prog(t, TOUR_B, TOUR_B + .35)));
+    for (const c of CELLS) { c.style.opacity = dim ? (1 - .62 * dim).toFixed(3) : ''; c.style.transform = ''; }
+    if (dim) for (const c of TOURC) {
+      const on = t >= c.hit - .12 && t < c.hit - .12 + STEP;
+      if (!on) continue;
+      const up = E.out5(prog(t, c.hit - .12, c.hit + .05)) * (1 - E.inOut(prog(t, c.hit + .25, c.hit - .12 + STEP)));
+      c.el.style.opacity = (1 - .62 * dim + .62 * dim * Math.max(up, .0001)).toFixed(3); c.el.style.transform = 'scale(' + (1 + .14 * up * dim).toFixed(3) + ')';
     }
   }
 
@@ -327,8 +354,8 @@ function render(t) {
   // the name; then it leaves for the loop
   if (t >= END_A) {
     for (const a of again) { const p = E.out5(prog(t, a.hit - .08, a.hit + .18)); a.el.style.opacity = t >= a.hit - .08 ? 1 : 0; a.el.style.transform = 'scale(' + (.6 + .4 * p) + ')'; }
-    brand.style.opacity = t >= 19.5 ? 1 : 0; brand.style.transform = 'scale(' + (1 + .1 * (1 - E.out5(prog(t, 19.5, 19.9)))) + ')';
-    { const p = E.out5(prog(t, 20.3, 20.8)); url.style.opacity = p; url.style.transform = 'translateY(' + ((1 - p) * 20) + 'px)'; }
+    brand.style.opacity = t >= END_A + .5 ? 1 : 0; brand.style.transform = 'scale(' + (1 + .1 * (1 - E.out5(prog(t, END_A + .5, END_A + .9)))) + ')';
+    { const p = E.out5(prog(t, END_A + 1.3, END_A + 1.8)); url.style.opacity = p; url.style.transform = 'translateY(' + ((1 - p) * 20) + 'px)'; }
     const q = E.in(prog(t, LOOP, LOOP + .3));
     endIn.style.opacity = 1 - q; endIn.style.transform = 'translateY(' + (-q * 160) + 'px)';
   }
@@ -376,11 +403,11 @@ writeFileSync(`${OUT}/cues.json`, JSON.stringify({ duration: FILM, bpm: 120, vid
 const shownOnWall = new Set(PAGES.flat()).size;
 writeFileSync(`${OUT}/claims.json`, JSON.stringify([
   { time: 0.5, text: 'Each icon moves as shown', kind: 'measured', source: 'renderSVG() from src/render.ts, the package\'s own drawing and keyframes, seeked frame by frame; nothing is redrawn for the film' },
-  { time: 4, text: 'Outline, Solid, Duotone, Glass', kind: 'quoted', source: 'VARIANTS in src/render.ts; Glass is shown without the web\'s blur layer, as in the SVG files' },
-  { time: 8, text: 'Badges: a count, a tick, a plus, 99+', kind: 'measured', source: 'renderSVG() with the badge option at ayanicons 0.1.10, with the package\'s own badge sounds placed 0.4s into the motion as src/sound.ts does' },
-  { time: 11.5, text: 'Spatial sound. A travelling icon is drawn where its sound sits between left and right, on the front of a ring around the listener; each side glows with that side\'s level', kind: 'measured', source: 'the left and right levels of that icon\'s own file, read sixty times a second; scripts/sounds.ts gives every hit a place or a sweep between the speakers. It is stereo placement inside each recording, not positioning by where an icon is on a page' },
-  { time: 18, text: `${ALL.length} icons`, kind: 'measured', source: `names().length in src/render.ts at ayanicons 0.1.10; all of them are in the five rows that stream past (${shownOnWall} more are shown on the walls)` },
-  { time: 19.5, text: 'ayanicons, icons.ayangabryl.com', kind: 'quoted', source: 'the package name and the live site' },
+  { time: F1 + 2, text: 'Outline, Solid, Duotone, Glass', kind: 'quoted', source: 'VARIANTS in src/render.ts; Glass is shown without the web\'s blur layer, as in the SVG files' },
+  { time: WALL_END + 0.1, text: 'Badges: a count, a tick, a plus, 99+', kind: 'measured', source: 'renderSVG() with the badge option at ayanicons 0.1.10, with the package\'s own badge sounds placed 0.4s into the motion as src/sound.ts does' },
+  { time: BADGE_END + 1, text: 'Spatial sound. A travelling icon is drawn where its sound sits between left and right, on the front of a ring around the listener; each point of the sphere lights with the level of the channel on its side, delayed by its distance from the sound', kind: 'measured', source: 'the left and right levels of that icon\'s own file, read sixty times a second; scripts/sounds.ts gives every hit a place or a sweep between the speakers. It is stereo placement inside each recording, not positioning by where an icon is on a page' },
+  { time: RIV_A + 3, text: `${ALL.length} icons`, kind: 'measured', source: `names().length in src/render.ts at ayanicons 0.1.10; all of them are in the five rows that stream past (${shownOnWall} more are shown on the walls)` },
+  { time: END_A + 0.5, text: 'ayanicons, icons.ayangabryl.com', kind: 'quoted', source: 'the package name and the live site' },
   { time: 0, text: 'No music and no voice', kind: 'measured', source: `cues.json: its ${cues.length} cues are icons\' own files from sound/ and the package\'s badge sounds, some cut short. Icons heard: ${[...heard].sort().join(', ')}` },
 ], null, 1));
 console.log(`trailer page written: ${shownOnWall} icons on the walls, ${ALL.length} in the rows, ${cues.length} sound cues from ${heard.size} icons`);
