@@ -19,7 +19,7 @@
  },
  {
   "time": 19,
-  "text": "Spatial sound. Each light orbiting the headphones is drawn where its sound sits between left and right, on the front half of the ring; each ear cup glows with its own channel's level",
+  "text": "Spatial sound. Each icon sits on the line where its sound is between left and right, and moves as its sound moves",
   "kind": "measured",
   "source": "the left and right levels of that icon's own file, read sixty times a second; scripts/sounds.ts gives every hit a place or a sweep between the speakers. It is stereo placement inside each recording, not positioning by where an icon is on a page"
  },
