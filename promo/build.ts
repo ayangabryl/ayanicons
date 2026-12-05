@@ -135,16 +135,15 @@ const badgeCols = BADGES.map(([name, mark, hit], k) => {
 });
 const badgeHTML = `<section class="scene" id="badges" data-a="${WALL_END}" data-b="${BADGE_END}">${badgeCols.join('')}</section>`;
 
-// ---------- 18 to 26s, in the dark: a 3D shot rendered in Blender (promo/spatial.py). The headphones' own clicks light one ear cup,
-// then the other; then three recordings orbit the listener as lights, each where its sound is between left and right ----------
-const LISTENER = 'headphones', TRAVELLERS = known(['signature', 'share', 'send']);
-const lStart = sound(LISTENER, BADGE_END + 1, 0.8);
-measure(LISTENER);
-const travel = TRAVELLERS.map((name, k) => { const start = sound(name, BADGE_END + 3 + 2 * k, 0.85); measure(name); return { name, start }; });
-const SP_FRAMES = Math.round((SP_END - BADGE_END) * 60);
-writeFileSync(`${OUT}/media/spatial.json`, JSON.stringify({ fps: 60, from: BADGE_END, frames: SP_FRAMES,
-  listener: { start: lStart, ...FX[LISTENER] }, travellers: travel.map(({ name, start }) => ({ name, start, color: colour(name), ...FX[name] })) }));
-const spatialHTML = `<section class="scene dark" id="spatial" data-a="${BADGE_END}" data-b="${SP_END}"><img id="sp3d" alt="" width="1920" height="1080"></section>`;
+// ---------- 18 to 26s, in the dark: one line from the left ear to the right. Four icons in turn, each sitting on it where its sound is
+// between left and right, and moving as its sound moves ----------
+const SPATIAL = known(['headphones', 'signature', 'share', 'send']);
+const spIcons = SPATIAL.map((name, k) => {
+  const hit = BADGE_END + 1 + 2 * k, start = sound(name, hit, k ? 0.85 : 0.8), a = hit - 0.55, b = k === SPATIAL.length - 1 ? SP_END : hit + 1.45;
+  measure(name);
+  return `<div class="sp" data-n="${name}" data-s="${start}" data-a="${a}" data-b="${b}">${inst(name, { variant: 'color' }, [[a, b]], [start], 'pop')}</div>`;
+});
+const spatialHTML = `<section class="scene dark" id="spatial" data-a="${BADGE_END}" data-b="${SP_END}"><div class="track"><i></i><span>L</span><span>R</span></div>${spIcons.join('')}</section>`;
 
 // ---------- 15 to 19.6s: all of them. Five rows stream past in turn directions and settle; the count runs up with them ----------
 const PER = Math.ceil(ALL.length / 5), PITCH = 190, STRIP = PER * PITCH, TRAVEL = (PER - 10) * PITCH, RIV_SETTLE = RIV_A + 2, RIV_B = RIV_A + 4.6;
@@ -196,7 +195,12 @@ body{font-family:Inter,system-ui,sans-serif;font-weight:500;font-feature-setting
 .big{position:absolute;top:290px;width:320px;height:320px}
 .big.b{width:280px;height:280px}
 .dark .big{top:200px}
-#sp3d{position:absolute;inset:0;width:1920px;height:1080px;display:block}
+.track{position:absolute;left:96px;right:96px;top:660px;height:60px}
+.track:before{content:'';position:absolute;left:84px;right:84px;top:29px;height:2px;background:rgba(255,255,255,.16)}
+.track span{position:absolute;top:0;line-height:60px;font-size:44px;letter-spacing:-.02em;color:rgba(255,255,255,.45)}
+.track span:last-of-type{right:0}
+.track i{position:absolute;left:0;top:22px;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:#fff;will-change:transform}
+.sp{position:absolute;left:830px;top:330px;width:260px;height:260px;will-change:transform}
 .win2{position:absolute;left:0;top:0;width:1920px;height:960px;overflow:hidden}
 .river{position:absolute;left:0;height:150px}
 .rv{position:absolute;top:0;width:150px;height:150px}
@@ -236,13 +240,21 @@ const ICONS = $$('.ic').map(el => ({ el, svg: el.firstElementChild, scene: SC.ge
 const grid = $('#wall .grid'), wall = SC.get($('#wall'));
 const cap = $('#cap'), bug = $('#bug');
 const TOURC = $$('#wall .cell[data-hit]').map(el => ({ el, hit: +el.dataset.hit })), CELLS = $$('#wall .cell');
-const sp3d = $('#sp3d'), SP_FRAMES = ${SP_FRAMES};
-let pending = null;
-/** The 3D shot's frame for this moment, and a promise that it is decoded before the frame is taken. */
-function shot(t) {
-  const f = Math.max(0, Math.min(SP_FRAMES - 1, Math.round((t - NIGHT_A) * 60)));
-  const src = 'media/spatial/' + String(f).padStart(4, '0') + '.jpg';
-  if (sp3d.getAttribute('src') !== src) { sp3d.setAttribute('src', src); pending = sp3d.decode().catch(() => {}); }
+const SP = $$('#spatial .sp').map(el => ({ el, fx: FX[el.dataset.n], s: +el.dataset.s, a: +el.dataset.a, b: +el.dataset.b })), dot = $('#spatial .track i');
+const SPAN = 720;   // half the line: an icon heard hard left sits 720px left of centre
+const panAt = (p, x) => { const i = Math.floor(x), f = x - i; return at(p, i) * (1 - f) + at(p, i + 1) * f; };
+/** Each icon where its sound is, and the dot under it on the line. */
+function spatial(t) {
+  let shown = null;
+  for (const s of SP) {
+    if (t < s.a || t >= s.b) continue;
+    const x = SPAN * panAt(s.fx.pan, (t - s.s) * 60);
+    s.el.style.transform = 'translateX(' + x.toFixed(1) + 'px)';
+    s.el.style.opacity = (1 - E.in(prog(t, s.b - .25, s.b))).toFixed(3);
+    shown = { x, o: +s.el.style.opacity };
+  }
+  dot.style.opacity = shown ? shown.o : 0;
+  if (shown) dot.style.transform = 'translateX(' + (864 + shown.x).toFixed(1) + 'px)';
 }
 const rivers = $$('.river').map(el => ({ el, r: +el.dataset.r })), blur = $('#hbv');
 const endIn = $('#end .in'), again = $$('#end .e').map(el => ({ el, hit: +el.dataset.hit })), brand = $('#end .brand'), url = $('#end .url');
@@ -280,7 +292,7 @@ function render(t) {
   cap.style.transform = 'scale(' + (1 + .1 * (1 - E.out5(prog(t, CAPS[ci][0], CAPS[ci][0] + .35)))) + ')';
   bug.style.opacity = t >= END_A ? 1 - prog(t, END_A, END_A + .3) : prog(t, 1.5, 1.9);
 
-  if (t >= NIGHT_A && t < NIGHT_B) shot(t);
+  if (t >= NIGHT_A && t < NIGHT_B) spatial(t);
 
   // the tour: the rest of the wall steps back while each icon in turn plays and is heard
   if (wall.on) {
@@ -325,7 +337,7 @@ $('#scrub').max = FILM.duration;
 let playing = !RENDER, t0 = performance.now(), cur = 0;
 const audio = RENDER ? null : new Audio('mix.m4a');
 function go(t) { cur = t; render(t); $('#scrub').value = t; $('#time').textContent = t.toFixed(2); }
-window.__seek = t => { pending = null; render(t); return pending || true; };
+window.__seek = t => { render(t); return true; };
 window.__ready = document.fonts.ready;
 function tick(now) { if (playing) { cur = ((now - t0) / 1000) % FILM.duration; go(cur); } requestAnimationFrame(tick); }
 $('#play').onclick = () => { playing = !playing; $('#play').textContent = playing ? 'Pause' : 'Play'; t0 = performance.now() - cur * 1000;
@@ -360,7 +372,7 @@ writeFileSync(`${OUT}/claims.json`, JSON.stringify([
   { time: 0.5, text: 'Each icon moves as shown', kind: 'measured', source: 'renderSVG() from src/render.ts, the package\'s own drawing and keyframes, seeked frame by frame; nothing is redrawn for the film' },
   { time: F1 + 2, text: 'Outline, Solid, Duotone, Glass', kind: 'quoted', source: 'VARIANTS in src/render.ts; Glass is shown without the web\'s blur layer, as in the SVG files' },
   { time: WALL_END + 0.1, text: 'Badges: a count, a tick, a plus, 99+', kind: 'measured', source: 'renderSVG() with the badge option at ayanicons 0.1.10, with the package\'s own badge sounds placed 0.4s into the motion as src/sound.ts does' },
-  { time: BADGE_END + 1, text: 'Spatial sound. Each light orbiting the headphones is drawn where its sound sits between left and right, on the front half of the ring; each ear cup glows with its own channel\'s level', kind: 'measured', source: 'the left and right levels of that icon\'s own file, read sixty times a second; scripts/sounds.ts gives every hit a place or a sweep between the speakers. It is stereo placement inside each recording, not positioning by where an icon is on a page' },
+  { time: BADGE_END + 1, text: 'Spatial sound. Each icon sits on the line where its sound is between left and right, and moves as its sound moves', kind: 'measured', source: 'the left and right levels of that icon\'s own file, read sixty times a second; scripts/sounds.ts gives every hit a place or a sweep between the speakers. It is stereo placement inside each recording, not positioning by where an icon is on a page' },
   { time: RIV_SETTLE, text: `${ALL.length} icons`, kind: 'measured', source: `names().length in src/render.ts at ayanicons 0.1.10; all of them are in the five rows that stream past (${shownOnWall} more are shown on the walls)` },
   { time: END_A + 0.5, text: 'ayanicons, icons.ayangabryl.com', kind: 'quoted', source: 'the package name and the live site' },
   { time: 0, text: 'Score and icon sounds', kind: 'measured', source: `the score is generated with ElevenLabs music for this film (promo/sound.json); the ${cues.length} other cues are icons\' own files from sound/ and the package\'s badge sounds. Icons heard: ${[...heard].sort().join(', ')}` },
